@@ -1608,6 +1608,71 @@
     flex-wrap: wrap;
     margin-top: 6px;
   }
+
+  /* ---------- Standardized Box Location Builder ---------- */
+  .loc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  @media (max-width: 460px) {
+    .loc-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .loc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .loc-field label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .loc-field input {
+    min-height: 36px !important;
+    padding: 6px 8px !important;
+    font-size: 0.86rem !important;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  .loc-preview {
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+    margin-top: 6px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .loc-preview.invalid {
+    color: var(--warn-soft-text);
+    background: var(--warn-soft);
+    border-color: var(--warn-soft-border);
+  }
+
+  .box-loc-sub {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--brand);
+    padding-left: 21px;
+    margin-top: -2px;
+  }
+
+  [data-theme="dark"] .box-loc-sub {
+    color: var(--brand-soft-text);
+  }
 </style>
 </head>
 <body>
@@ -1759,12 +1824,33 @@ MT-PEX-16-WHT,4x60</textarea>
     <!-- TAB 1: BOXES -->
     <section id="panelBoxes" role="tabpanel" aria-labelledby="tabBtnBoxes">
       <div class="section-card">
+        <div style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);margin-bottom:6px">
+          Standardized Box Code: <span class="mono" style="color:var(--brand)">RM&lt;Room&gt;-R&lt;Rack&gt;-L&lt;Level&gt;-S&lt;Section&gt;</span>
+        </div>
+        <div class="loc-grid">
+          <div class="loc-field">
+            <label for="locRoom">Room</label>
+            <input id="locRoom" type="text" class="mono" placeholder="01" maxlength="6" aria-label="Room">
+          </div>
+          <div class="loc-field">
+            <label for="locRack">Rack</label>
+            <input id="locRack" type="text" class="mono" placeholder="02" maxlength="6" aria-label="Rack">
+          </div>
+          <div class="loc-field">
+            <label for="locLevel">Level</label>
+            <input id="locLevel" type="text" class="mono" placeholder="03" maxlength="6" aria-label="Level on rack">
+          </div>
+          <div class="loc-field">
+            <label for="locSection">Section</label>
+            <input id="locSection" type="text" class="mono" placeholder="04" maxlength="6" aria-label="Section on rack">
+          </div>
+        </div>
         <div class="quick-add-row">
-          <input id="newBox" type="text" class="mono" placeholder="New box code, e.g. R02-S3-B05" aria-label="New box code">
+          <input id="newBox" type="text" class="mono" placeholder="e.g. RM01-R02-L03-S04" aria-label="New box code">
           <button type="button" id="quickQrBtn" class="btn-secondary" title="Scan QR code to fill box number">QR</button>
           <button type="button" id="addBox">+ Add box</button>
         </div>
-        <small class="helper-caption">For a new sticker: add the box code, add its items, then press <b>Write to sticker</b>.</small>
+        <div id="locPreview" class="loc-preview">Fill Room, Rack, Level, and Section above — e.g. <span class="mono">RM01-R02-L03-S04</span> (Room 01 · Rack 02 · Level 03 · Section 04).</div>
       </div>
 
       <div id="boxToolbar" class="filter-toolbar" hidden>
@@ -1901,15 +1987,15 @@ MT-PEX-16-WHT,4x60</textarea>
       <div class="qr-sim-section">
         <div style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);margin-bottom:5px">Test or type a QR code payload</div>
         <div class="quick-add-row">
-          <input id="qrManualInput" type="text" class="mono" placeholder="e.g. R01-S1-B01 or BOX R02-S3-B05" aria-label="Manual QR code text">
+          <input id="qrManualInput" type="text" class="mono" placeholder="e.g. RM01-R02-L03-S04" aria-label="Manual QR code text">
           <button type="button" id="qrManualSubmitBtn" class="btn-secondary btn-sm">Use QR</button>
         </div>
-        <small class="helper-caption">Accepts plain box codes, <code>BOX &lt;code&gt;</code>, JSON (<code>{"box":"..."}</code>), URLs (<code>?box=...</code>), or multi-line sticker QR data.</small>
+        <small class="helper-caption">Standard format: <code>RM&lt;Room&gt;-R&lt;Rack&gt;-L&lt;Level&gt;-S&lt;Section&gt;</code>. Also reads JSON, URLs, or multi-line sticker QR data.</small>
         <div class="qr-sample-chips">
-          <button type="button" class="sku-chip-btn mono" data-sample-qr="BOX R01-S1-B01">QR: R01-S1-B01</button>
-          <button type="button" class="sku-chip-btn mono" data-sample-qr="BOX R01-S2-B04">QR: R01-S2-B04</button>
-          <button type="button" class="sku-chip-btn mono" data-sample-qr="BOX R02-S3-B05">QR: R02-S3-B05</button>
-          <button type="button" class="sku-chip-btn mono" data-sample-qr="BOX R09-NEW-01">QR: R09-NEW-01 (new)</button>
+          <button type="button" class="sku-chip-btn mono" data-sample-qr="BOX RM01-R01-L01-S01">QR: RM01-R01-L01-S01</button>
+          <button type="button" class="sku-chip-btn mono" data-sample-qr="BOX RM01-R01-L02-S04">QR: RM01-R01-L02-S04</button>
+          <button type="button" class="sku-chip-btn mono" data-sample-qr="BOX RM02-R03-L01-S05">QR: RM02-R03-L01-S05</button>
+          <button type="button" class="sku-chip-btn mono" data-sample-qr="BOX RM03-R02-L04-S02">QR: RM03-R02-L04-S02 (new)</button>
         </div>
       </div>
     </div>
@@ -2211,6 +2297,31 @@ function parseSticker(text) {
 
 function stickerText(box) {
   return ["BOX " + box.name].concat(box.items.map(function (it) { return it.id + "," + it.qty; })).join("\n");
+}
+
+/* ---------- Standardized Box Location Code: RM<Room>-R<Rack>-L<Level>-S<Section> ---------- */
+function padLocPart(val) {
+  var s = String(val || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!s) return "";
+  return /^\d$/.test(s) ? "0" + s : s;
+}
+
+function formatBoxLocation(room, rack, level, section) {
+  var rm = padLocPart(room), r = padLocPart(rack), l = padLocPart(level), s = padLocPart(section);
+  if (!rm || !r || !l || !s) return "";
+  return "RM" + rm + "-R" + r + "-L" + l + "-S" + s;
+}
+
+function parseBoxLocation(code) {
+  var m = String(code || "").trim().toUpperCase().match(/^RM([A-Z0-9]+)-R([A-Z0-9]+)-L([A-Z0-9]+)-S([A-Z0-9]+)$/);
+  if (!m) return null;
+  return { room: m[1], rack: m[2], level: m[3], section: m[4] };
+}
+
+function describeBoxLocation(code) {
+  var loc = parseBoxLocation(code);
+  if (!loc) return "";
+  return "Room " + loc.room + " · Rack " + loc.rack + " · Level " + loc.level + " · Section " + loc.section;
 }
 
 function findBox(name) {
@@ -2574,6 +2685,11 @@ function boxCard(box, index) {
   headerTop.appendChild(bytesLabel);
   headerBtn.appendChild(headerTop);
 
+  var locDesc = describeBoxLocation(box.name);
+  if (locDesc) {
+    headerBtn.appendChild(el("span", locDesc, "box-loc-sub"));
+  }
+
   var headerMeta = el("div", undefined, "box-header-meta");
   var summaryText = el("span", "");
   headerMeta.appendChild(summaryText);
@@ -2614,6 +2730,7 @@ function boxCard(box, index) {
     var blanks = box.items.filter(function (it) { return it.qty === ""; }).length;
     var unknowns = box.items.filter(function (it) { return !info(it.id); }).length;
     badgesWrap.textContent = "";
+    if (!parseBoxLocation(box.name)) badgesWrap.appendChild(el("span", "Non-standard", "pill pill-warn"));
     if (!box.items.length) badgesWrap.appendChild(el("span", "Empty", "pill pill-neutral"));
     if (blanks) badgesWrap.appendChild(el("span", blanks + " blank qty", "pill pill-bad"));
     if (unknowns) badgesWrap.appendChild(el("span", unknowns + " unknown", "pill pill-warn"));
@@ -2847,10 +2964,11 @@ function totalsCsv() {
 }
 
 function boxesCsv() {
-  var rows = [["Box", "Unique ID", "Type", "Material", "Size", "Colour", "Length", "Unit", "Quantity", "Scanned at"]];
+  var rows = [["Box", "Room", "Rack", "Level", "Section", "Unique ID", "Type", "Material", "Size", "Colour", "Length", "Unit", "Quantity", "Scanned at"]];
   boxes.slice().reverse().forEach(function (b) {
+    var loc = parseBoxLocation(b.name) || { room: "", rack: "", level: "", section: "" };
     b.items.forEach(function (it) {
-      rows.push([b.name, it.id].concat(details(it.id), [unitOf(it.id), it.qty, b.time]));
+      rows.push([b.name, loc.room, loc.rack, loc.level, loc.section, it.id].concat(details(it.id), [unitOf(it.id), it.qty, b.time]));
     });
   });
   return csv(rows);
@@ -2937,17 +3055,63 @@ dropZone.ondrop = function (e) {
   }
 };
 
+/* ---------- Standardized Location Builder Controls ---------- */
+function syncLocPreview() {
+  var val = $("newBox").value.trim().replace(/^BOX[:\s]+/i, "").toUpperCase();
+  var pv = $("locPreview");
+  if (!val) {
+    pv.className = "loc-preview";
+    pv.textContent = "Fill Room, Rack, Level, and Section above — e.g. RM01-R02-L03-S04 (Room 01 · Rack 02 · Level 03 · Section 04).";
+    return;
+  }
+  var desc = describeBoxLocation(val);
+  if (desc) {
+    pv.className = "loc-preview";
+    pv.textContent = "✓ " + val + " → " + desc;
+  } else {
+    pv.className = "loc-preview invalid";
+    pv.textContent = "Non-standard format. Recommended: RM<Room>-R<Rack>-L<Level>-S<Section> (e.g. RM01-R02-L03-S04).";
+  }
+}
+
+function updateCodeFromLocFields() {
+  var code = formatBoxLocation($("locRoom").value, $("locRack").value, $("locLevel").value, $("locSection").value);
+  if (code) $("newBox").value = code;
+  syncLocPreview();
+}
+
+["locRoom", "locRack", "locLevel", "locSection"].forEach(function (fid) {
+  $(fid).oninput = updateCodeFromLocFields;
+  $(fid).onkeydown = function (e) { if (e.key === "Enter") $("addBox").click(); };
+});
+
+$("newBox").oninput = function () {
+  var loc = parseBoxLocation($("newBox").value.trim().replace(/^BOX[:\s]+/i, ""));
+  if (loc) {
+    $("locRoom").value = loc.room;
+    $("locRack").value = loc.rack;
+    $("locLevel").value = loc.level;
+    $("locSection").value = loc.section;
+  }
+  syncLocPreview();
+};
+
 /* ---------- Buttons ---------- */
 $("addBox").onclick = function () {
-  var name = $("newBox").value.trim().replace(/^BOX\s+/i, "");
-  if (!name) { say("Type a box code first.", false); return; }
+  var raw = $("newBox").value.trim().replace(/^BOX[:\s]+/i, "");
+  var built = formatBoxLocation($("locRoom").value, $("locRack").value, $("locLevel").value, $("locSection").value);
+  var name = (raw || built).toUpperCase();
+  if (!name) { say("Fill Room, Rack, Level, and Section (or type a box code) first.", false); return; }
   if (findBox(name)) { say(name + " is already in the count.", false); return; }
   expandedBoxes[name.toUpperCase()] = true;
   boxes.unshift({ name: name, time: new Date().toLocaleString(), items: [] });
   $("newBox").value = "";
+  $("locSection").value = "";
+  syncLocPreview();
   save();
   draw();
-  say("Added box " + name + ". Now add its items.", true);
+  var desc = describeBoxLocation(name);
+  say("Added box " + name + (desc ? " (" + desc + ")" : "") + ". Now add its items.", true);
 };
 $("newBox").onkeydown = function (e) { if (e.key === "Enter") $("addBox").click(); };
 
@@ -3032,16 +3196,16 @@ var SAMPLE_PRODUCTS_CSV = [
 function defaultVirtualTags() {
   return [
     {
-      label: "Sticker A · R01-S1-B01",
-      text: "BOX R01-S1-B01\nDR-PVC-16-BLK,150\nDR-XLPE-25-RED,80\nMT-HDPE-20-BLU,6x25"
+      label: "Sticker A · RM01-R01-L01-S01",
+      text: "BOX RM01-R01-L01-S01\nDR-PVC-16-BLK,150\nDR-XLPE-25-RED,80\nMT-HDPE-20-BLU,6x25"
     },
     {
-      label: "Sticker B · Blank Qty",
-      text: "BOX R01-S2-B04\nDR-PVC-16-BLK,50\nMT-PVC-32-GRY,"
+      label: "Sticker B · RM01-R01-L02-S04",
+      text: "BOX RM01-R01-L02-S04\nDR-PVC-16-BLK,50\nMT-PVC-32-GRY,"
     },
     {
-      label: "Sticker C · Unknown SKU",
-      text: "BOX R02-S3-B05\nDR-LSZH-20-WHT,60\nXX-OLD-99,15"
+      label: "Sticker C · RM02-R03-L01-S05",
+      text: "BOX RM02-R03-L01-S05\nDR-LSZH-20-WHT,60\nXX-OLD-99,15"
     },
     {
       label: "Sticker D · Empty Tag",
@@ -3346,16 +3510,19 @@ function showQrMatch(parsed) {
   var size = byteLen(stickerText(existing));
   var canWrite = existing.items.length > 0 && !blanks && size <= TAG_LIMIT;
 
+  var locLine = describeBoxLocation(existing.name);
+  var locPrefix = locLine ? locLine + " — " : "";
+
   if (isNew) {
     $("qrResultBadge").textContent = parsed.items ? "New Box (QR items loaded)" : "New Box Created";
     $("qrResultBadge").className = "pill pill-warn";
-    $("qrResultSummary").textContent = parsed.items
+    $("qrResultSummary").textContent = locPrefix + (parsed.items
       ? "Loaded " + existing.items.length + " item(s) (" + size + " / " + TAG_LIMIT + " B). Ready to tap & write to NFC sticker."
-      : "Box " + existing.name + " was not in your count yet, so it was added. Open it to add items, then tap Write to sticker.";
+      : "Box " + existing.name + " was not in your count yet, so it was added. Open it to add items, then tap Write to sticker.");
   } else {
     $("qrResultBadge").textContent = canWrite ? "Matched · Ready to Write" : "Matched · Check Items";
     $("qrResultBadge").className = canWrite ? "pill pill-good" : "pill pill-warn";
-    $("qrResultSummary").textContent =
+    $("qrResultSummary").textContent = locPrefix +
       summarizeBoxUnits(existing) + " · " + size + " / " + TAG_LIMIT + " B" +
       (blanks ? " · Fill " + blanks + " blank qty before writing." : "") +
       (!existing.items.length ? " · Empty box — add items before writing." : "");
