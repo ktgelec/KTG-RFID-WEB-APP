@@ -1,90 +1,1671 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Box Scanner</title>
+<meta name="description" content="Industrial NFC warehouse box scanner for stocktakes, NTAG216 sticker reading and writing, Excel master quantity reconciliation, and offline CSV export.">
+<title>Box Scanner — Warehouse NFC Inventory &amp; Reconciliation</title>
 <style>
-  * { box-sizing: border-box; }
-  body { margin: 0 auto; max-width: 640px; padding: 12px; font-family: system-ui, sans-serif; background: #f3f4f6; color: #111; }
-  h1 { font-size: 1.3rem; margin: 4px 0 12px; }
-  button, .filebutton { font: inherit; font-weight: 600; padding: 13px; border: 0; border-radius: 10px; width: 100%; margin-bottom: 8px; background: #1d4ed8; color: #fff; display: block; text-align: center; }
-  .grey { background: #d1d5db; color: #111; }
-  .green { background: #15803d; }
-  button:disabled { opacity: .5; }
-  input { font: inherit; padding: 9px; border: 1px solid #9ca3af; border-radius: 8px; width: 100%; }
-  .counts { display: flex; gap: 8px; margin-bottom: 8px; }
-  .counts div { flex: 1; background: #fff; border-radius: 10px; padding: 8px; text-align: center; font-size: .8rem; }
-  .counts b { display: block; font-size: 1.5rem; }
-  #message { position: sticky; top: 0; z-index: 1; padding: 10px; border-radius: 10px; background: #e5e7eb; margin-bottom: 8px; }
-  #message.good { background: #dcfce7; }
-  #message.bad { background: #fee2e2; }
-  .box, .panel { background: #fff; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
-  .box h2 { font-size: 1.05rem; margin: 0 0 6px; }
-  .item { border-top: 1px solid #e5e7eb; padding: 8px 0; font-size: .85rem; overflow-wrap: anywhere; }
-  .item small { display: block; color: #555; }
-  .item small.unknown { color: #b91c1c; font-weight: 600; }
-  .qtyrow { display: flex; gap: 4px; margin-top: 6px; }
-  .qtyrow button { margin: 0; padding: 8px 0; flex: 1; }
-  .qtyrow input { width: 76px; text-align: center; flex: none; }
-  input.missing { border: 2px solid #b91c1c; }
-  .addrow { display: flex; gap: 4px; margin: 6px 0; }
-  .addrow .q { width: 90px; flex: none; }
-  .addrow button { width: auto; margin: 0; padding: 8px 12px; }
-  h3 { margin: 16px 0 6px; font-size: 1rem; }
-  table { width: 100%; border-collapse: collapse; background: #fff; font-size: .78rem; margin-bottom: 8px; }
-  th, td { border-bottom: 1px solid #e5e7eb; padding: 5px; text-align: right; }
-  th:first-child, td:first-child { text-align: left; overflow-wrap: anywhere; }
-  td.diff { color: #b91c1c; font-weight: 700; }
+  :root,
+  [data-theme="light"] {
+    --bg-app: #eef2f6;
+    --bg-surface: #ffffff;
+    --bg-subtle: #f8fafc;
+    --bg-inset: #f1f5f9;
+    --bg-hover: #e2e8f0;
+    --bg-sticky: rgba(255, 255, 255, 0.96);
+
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    --text-on-brand: #ffffff;
+
+    --border-subtle: #e2e8f0;
+    --border-default: #cbd5e1;
+    --border-strong: #94a3b8;
+
+    --brand: #1d4ed8;
+    --brand-hover: #1e40af;
+    --brand-active: #1e3a8a;
+    --brand-soft: #dbeafe;
+    --brand-soft-text: #1e40af;
+
+    --good: #15803d;
+    --good-hover: #166534;
+    --good-soft: #dcfce7;
+    --good-soft-border: #86efac;
+    --good-soft-text: #14532d;
+
+    --warn: #b45309;
+    --warn-soft: #fef3c7;
+    --warn-soft-border: #fcd34d;
+    --warn-soft-text: #78350f;
+
+    --bad: #b91c1c;
+    --bad-hover: #991b1b;
+    --bad-soft: #fee2e2;
+    --bad-soft-border: #fca5a5;
+    --bad-soft-text: #7f1d1d;
+
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 1px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
+    --focus-ring: 0 0 0 3px rgba(29, 78, 216, 0.28);
+  }
+
+  [data-theme="dark"] {
+    --bg-app: #0b111b;
+    --bg-surface: #131c2b;
+    --bg-subtle: #182336;
+    --bg-inset: #0e1623;
+    --bg-hover: #22314a;
+    --bg-sticky: rgba(19, 28, 43, 0.96);
+
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --text-on-brand: #ffffff;
+
+    --border-subtle: #1e2d42;
+    --border-default: #2b3d59;
+    --border-strong: #475569;
+
+    --brand: #2563eb;
+    --brand-hover: #3b82f6;
+    --brand-active: #1d4ed8;
+    --brand-soft: rgba(37, 99, 235, 0.2);
+    --brand-soft-text: #93c5fd;
+
+    --good: #16a34a;
+    --good-hover: #22c55e;
+    --good-soft: rgba(22, 163, 74, 0.2);
+    --good-soft-border: rgba(74, 222, 128, 0.4);
+    --good-soft-text: #86efac;
+
+    --warn: #d97706;
+    --warn-soft: rgba(217, 119, 6, 0.2);
+    --warn-soft-border: rgba(251, 191, 36, 0.4);
+    --warn-soft-text: #fcd34d;
+
+    --bad: #dc2626;
+    --bad-hover: #ef4444;
+    --bad-soft: rgba(220, 38, 38, 0.22);
+    --bad-soft-border: rgba(248, 113, 113, 0.45);
+    --bad-soft-text: #fca5a5;
+
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 6px 16px rgba(0, 0, 0, 0.45);
+    --focus-ring: 0 0 0 3px rgba(59, 130, 246, 0.38);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-app);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    padding-bottom: 36px;
+  }
+
+  .app-shell {
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 10px 12px 24px;
+  }
+
+  .mono,
+  code,
+  pre {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Controls & Buttons ---------- */
+  button,
+  .btn,
+  .file-trigger {
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.9rem;
+    line-height: 1.2;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 10px 14px;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    cursor: pointer;
+    user-select: none;
+    text-decoration: none;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.06s ease;
+    background: var(--brand);
+    color: var(--text-on-brand);
+  }
+
+  button:hover:not(:disabled),
+  .btn:hover:not(:disabled),
+  .file-trigger:hover {
+    background: var(--brand-hover);
+  }
+
+  button:active:not(:disabled),
+  .btn:active:not(:disabled),
+  .file-trigger:active {
+    transform: translateY(1px);
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible,
+  .file-trigger:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  button[hidden],
+  [hidden] {
+    display: none !important;
+  }
+
+  .btn-secondary,
+  .grey {
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+    border-color: var(--border-default);
+  }
+
+  .btn-secondary:hover:not(:disabled),
+  .grey:hover:not(:disabled) {
+    background: var(--bg-hover);
+  }
+
+  .btn-good,
+  .green {
+    background: var(--good);
+    color: #ffffff;
+  }
+
+  .btn-good:hover:not(:disabled),
+  .green:hover:not(:disabled) {
+    background: var(--good-hover);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-secondary);
+    border-color: var(--border-default);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--bg-inset);
+    color: var(--text-primary);
+  }
+
+  .danger {
+    background: var(--bad) !important;
+    border-color: var(--bad) !important;
+    color: #ffffff !important;
+  }
+
+  .danger:hover:not(:disabled) {
+    background: var(--bad-hover) !important;
+  }
+
+  .btn-sm {
+    min-height: 34px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    border-radius: 6px;
+  }
+
+  .btn-block {
+    width: 100%;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="search"],
+  input:not([type]),
+  textarea {
+    font: inherit;
+    font-size: 0.92rem;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    padding: 9px 11px;
+    min-height: 42px;
+    width: 100%;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  textarea {
+    min-height: auto;
+    resize: vertical;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--text-muted);
+  }
+
+  input.missing {
+    border: 2px solid var(--bad) !important;
+    background: var(--bad-soft) !important;
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  /* ---------- Top Header Bar ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 0 10px;
+    flex-wrap: wrap;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--brand);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .brand-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  h1 {
+    font-size: 1.18rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin: 0;
+    color: var(--text-primary);
+  }
+
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.73rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--bg-inset);
+    color: var(--text-muted);
+    border: 1px solid var(--border-default);
+    white-space: nowrap;
+  }
+
+  .status-chip::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.75;
+  }
+
+  .status-chip.live {
+    background: var(--good-soft);
+    color: var(--good-soft-text);
+    border-color: var(--good-soft-border);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 0.79rem;
+    font-weight: 600;
+    border-radius: 7px;
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-default);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .icon-btn:hover:not(:disabled) {
+    background: var(--bg-inset);
+    color: var(--text-primary);
+  }
+
+  .icon-btn.active {
+    background: var(--brand-soft);
+    color: var(--brand-soft-text);
+    border-color: var(--brand);
+  }
+
+  /* ---------- Sticky Feedback Toast (#message) ---------- */
+  #message {
+    position: sticky;
+    top: 8px;
+    z-index: 30;
+    padding: 10px 13px;
+    border-radius: 8px;
+    background: var(--bg-sticky);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    border-left: 4px solid var(--brand);
+    margin-bottom: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(6px);
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  }
+
+  #message.good {
+    background: var(--good-soft);
+    color: var(--good-soft-text);
+    border-color: var(--good-soft-border);
+    border-left: 4px solid var(--good);
+  }
+
+  #message.bad {
+    background: var(--bad-soft);
+    color: var(--bad-soft-text);
+    border-color: var(--bad-soft-border);
+    border-left: 4px solid var(--bad);
+  }
+
+  #message.flash {
+    transform: translateY(-1px);
+  }
+
+  /* ---------- Primary Scanner Control & KPI Strip ---------- */
+  .scanner-deck {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .scan-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  #start {
+    flex: 1 1 220px;
+    min-height: 48px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  #start.is-scanning:disabled {
+    opacity: 1;
+    cursor: default;
+    background: var(--good);
+    border-color: var(--good);
+    color: #ffffff;
+  }
+
+  .scan-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ffffff;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  #start.is-scanning .scan-dot {
+    animation: pulseDot 1.4s ease-in-out infinite;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.38; transform: scale(0.82); }
+  }
+
+  #cancelWrite {
+    flex: 0 0 auto;
+    min-height: 48px;
+    background: var(--warn-soft);
+    color: var(--warn-soft-text);
+    border-color: var(--warn);
+    font-weight: 700;
+  }
+
+  #cancelWrite:hover:not(:disabled) {
+    background: var(--warn);
+    color: #ffffff;
+  }
+
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .kpi-cell {
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 8px 6px;
+    text-align: center;
+  }
+
+  .kpi-cell b {
+    display: block;
+    font-size: 1.42rem;
+    line-height: 1.15;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+  }
+
+  .kpi-label {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* ---------- Collapsible Simulator Tray ---------- */
+  .sim-tray {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .sim-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    background: var(--bg-inset);
+    border-bottom: 1px solid var(--border-subtle);
+    flex-wrap: wrap;
+  }
+
+  .sim-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .sim-header-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-secondary);
+  }
+
+  .sim-scan-pill {
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    color: var(--text-muted);
+  }
+
+  .sim-scan-pill.listening {
+    background: var(--brand-soft);
+    color: var(--brand-soft-text);
+    border-color: var(--brand);
+  }
+
+  .sim-scan-pill.writing {
+    background: var(--good-soft);
+    color: var(--good-soft-text);
+    border-color: var(--good);
+  }
+
+  .sim-header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sim-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.79rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .sim-toggle input {
+    width: 16px;
+    height: 16px;
+    min-height: auto;
+    margin: 0;
+    accent-color: var(--brand);
+  }
+
+  .sim-body {
+    padding: 10px 12px 12px;
+  }
+
+  .sim-catalogue-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .sim-bar-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    flex: 1 1 auto;
+  }
+
+  .sim-subdrawer {
+    margin-top: 8px;
+    font-size: 0.8rem;
+  }
+
+  .sim-subdrawer > summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--brand);
+    padding: 4px 0;
+    user-select: none;
+  }
+
+  [data-theme="dark"] .sim-subdrawer > summary {
+    color: var(--brand-soft-text);
+  }
+
+  .sim-tags-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+
+  .sim-tags-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .sim-hint {
+    font-size: 0.77rem;
+    color: var(--text-muted);
+    margin: 0 0 8px;
+  }
+
+  .tag-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  @media (max-width: 500px) {
+    .tag-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .tag-card {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .tag-card.write-target {
+    background: var(--good-soft);
+    border: 2px solid var(--good);
+  }
+
+  .tag-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 0.79rem;
+    color: var(--text-primary);
+  }
+
+  .tag-bytes {
+    font-size: 0.71rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .tag-pre {
+    margin: 0;
+    font-size: 0.72rem;
+    line-height: 1.35;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    padding: 6px 7px;
+    white-space: pre-wrap;
+    word-break: break-all;
+    min-height: 52px;
+    max-height: 68px;
+    overflow-y: auto;
+    color: var(--text-secondary);
+  }
+
+  .mono-area {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.76rem;
+    line-height: 1.4;
+  }
+
+  /* ---------- Segmented Workspace Navigation Tabs ---------- */
+  .workspace-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: var(--bg-inset);
+    border: 1px solid var(--border-default);
+    padding: 4px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+
+  .tab-btn {
+    min-height: 40px;
+    padding: 7px 6px;
+    border-radius: 7px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.83rem;
+    font-weight: 700;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .tab-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  .tab-btn.active {
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border-color: var(--border-default);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .tab-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 999px;
+    font-size: 0.71rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: var(--bg-hover);
+    color: var(--text-secondary);
+  }
+
+  .tab-btn.active .tab-badge {
+    background: var(--brand-soft);
+    color: var(--brand-soft-text);
+  }
+
+  .tab-badge.alert {
+    background: var(--bad-soft) !important;
+    color: var(--bad-soft-text) !important;
+  }
+
+  /* ---------- Panels & Toolbars ---------- */
+  .section-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .quick-add-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .quick-add-row input {
+    flex: 1 1 auto;
+  }
+
+  .quick-add-row button {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .helper-caption {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+  }
+
+  .filter-toolbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1 1 auto;
+  }
+
+  .search-wrap input {
+    padding-right: 34px;
+    min-height: 38px;
+    font-size: 0.86rem;
+  }
+
+  .clear-search-btn {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    min-height: 28px;
+    width: 28px;
+    padding: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    border: 0;
+  }
+
+  .clear-search-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  /* ---------- Collapsible Box Cards ---------- */
+  .box-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .box-card.has-issue {
+    border-color: var(--bad-soft-border);
+  }
+
+  .box-card.jump-highlight {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.28);
+  }
+
+  .box-header {
+    width: 100%;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 0;
+    border-radius: 0;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .box-header:hover:not(:disabled) {
+    background: var(--bg-subtle);
+  }
+
+  .box-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .box-title-group {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .box-chevron {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    transition: transform 0.16s ease;
+    display: inline-block;
+    width: 14px;
+    text-align: center;
+  }
+
+  .box-card.expanded .box-chevron {
+    transform: rotate(90deg);
+  }
+
+  .box-code {
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--text-primary);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+
+  .pill-bad {
+    background: var(--bad-soft);
+    color: var(--bad-soft-text);
+    border: 1px solid var(--bad-soft-border);
+  }
+
+  .pill-warn {
+    background: var(--warn-soft);
+    color: var(--warn-soft-text);
+    border: 1px solid var(--warn-soft-border);
+  }
+
+  .pill-good {
+    background: var(--good-soft);
+    color: var(--good-soft-text);
+    border: 1px solid var(--good-soft-border);
+  }
+
+  .pill-neutral {
+    background: var(--bg-inset);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-default);
+  }
+
+  .box-header-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    padding-left: 21px;
+  }
+
+  .capacity-meter {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-left: auto;
+  }
+
+  .capacity-track {
+    width: 64px;
+    height: 6px;
+    background: var(--bg-hover);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .capacity-fill {
+    height: 100%;
+    background: var(--brand);
+    border-radius: 999px;
+    transition: width 0.15s ease, background-color 0.15s ease;
+  }
+
+  .capacity-fill.warn {
+    background: var(--warn);
+  }
+
+  .capacity-fill.over {
+    background: var(--bad);
+  }
+
+  .box-body {
+    border-top: 1px solid var(--border-subtle);
+    padding: 0 12px 12px;
+  }
+
+  .box-card:not(.expanded) .box-body {
+    display: none;
+  }
+
+  /* ---------- Item Rows inside Box Card ---------- */
+  .item-row {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .item-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .item-sku {
+    font-size: 0.91rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .item-desc {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+    overflow-wrap: anywhere;
+  }
+
+  .item-desc.unknown {
+    color: var(--bad);
+    font-weight: 700;
+  }
+
+  [data-theme="dark"] .item-desc.unknown {
+    color: var(--bad-soft-text);
+  }
+
+  .qty-controls {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 8px;
+  }
+
+  .step-btn {
+    flex: 1 1 0;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 6px 2px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .qty-input {
+    width: 82px !important;
+    flex: 0 0 82px;
+    min-height: 40px !important;
+    text-align: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    padding: 6px 6px !important;
+  }
+
+  .item-del-btn {
+    flex: 0 0 auto;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 6px 10px;
+    color: var(--text-muted);
+  }
+
+  /* ---------- Add Item Composer inside Box Card ---------- */
+  .composer-box {
+    background: var(--bg-inset);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 9px;
+    margin-top: 10px;
+  }
+
+  .composer-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .composer-id {
+    flex: 1 1 165px;
+    min-height: 38px !important;
+    font-size: 0.86rem !important;
+  }
+
+  .composer-qty {
+    width: 104px !important;
+    flex: 0 0 104px;
+    min-height: 38px !important;
+    font-size: 0.86rem !important;
+  }
+
+  .composer-add-btn {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 6px 13px;
+  }
+
+  .composer-preview {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 6px;
+    min-height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .composer-preview.matched {
+    color: var(--good-soft-text);
+    font-weight: 600;
+  }
+
+  .composer-preview.invalid {
+    color: var(--bad-soft-text);
+    font-weight: 600;
+  }
+
+  .quick-sku-chips {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-top: 5px;
+  }
+
+  .sku-chip-btn {
+    min-height: 26px;
+    padding: 3px 8px;
+    font-size: 0.73rem;
+    border-radius: 5px;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+  }
+
+  .box-footer {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .box-footer .write-btn {
+    flex: 2 1 180px;
+  }
+
+  .box-footer .remove-box-btn {
+    flex: 1 1 130px;
+  }
+
+  /* ---------- Reconcile Tab ---------- */
+  .reconcile-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .filter-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .filter-pill {
+    min-height: 33px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.77rem;
+    font-weight: 700;
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-default);
+  }
+
+  .filter-pill.active {
+    background: var(--brand);
+    color: #ffffff;
+    border-color: var(--brand);
+  }
+
+  .reconcile-table-wrap {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: 10px;
+    overflow-x: auto;
+    box-shadow: var(--shadow-sm);
+  }
+
+  table.rec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+
+  .rec-table th {
+    background: var(--bg-inset);
+    color: var(--text-muted);
+    font-size: 0.73rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border-default);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .rec-table th:first-child,
+  .rec-table td:first-child {
+    text-align: left;
+  }
+
+  .rec-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: top;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rec-table tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .rec-sku-title {
+    font-weight: 700;
+    color: var(--text-primary);
+    display: block;
+  }
+
+  .rec-sku-sub {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    display: block;
+    margin-top: 2px;
+  }
+
+  .rec-box-chips {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 5px;
+  }
+
+  .box-jump-chip {
+    min-height: 23px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: var(--brand-soft);
+    color: var(--brand-soft-text);
+    border: 1px solid transparent;
+  }
+
+  .box-jump-chip:hover:not(:disabled) {
+    background: var(--brand);
+    color: #ffffff;
+  }
+
+  /* ---------- Catalogue & Export Tab ---------- */
+  .section-heading {
+    font-size: 0.96rem;
+    font-weight: 700;
+    margin: 0 0 4px;
+    color: var(--text-primary);
+  }
+
+  .drop-zone {
+    margin-top: 10px;
+    border: 2px dashed var(--border-strong);
+    border-radius: 10px;
+    background: var(--bg-inset);
+    padding: 14px 12px;
+    text-align: center;
+    cursor: pointer;
+    display: block;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .drop-zone:hover,
+  .drop-zone.dragover {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+  }
+
+  .drop-zone-title {
+    display: block;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--text-primary);
+  }
+
+  .drop-zone-sub {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .catalogue-list {
+    margin-top: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+  }
+
+  .cat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.8rem;
+  }
+
+  .cat-item:last-child {
+    border-bottom: 0;
+  }
+
+  .export-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  @media (max-width: 500px) {
+    .export-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .export-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  #csvPreviewBox {
+    display: none;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  #csvPreviewBox.open {
+    display: block;
+  }
+
+  .empty-state {
+    background: var(--bg-surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    padding: 22px 16px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+  }
+
+  .empty-state b {
+    display: block;
+    color: var(--text-primary);
+    font-size: 0.96rem;
+    margin-bottom: 4px;
+  }
+
+  @media (max-width: 420px) {
+    .app-shell {
+      padding: 8px 9px 24px;
+    }
+    .tab-btn {
+      font-size: 0.77rem;
+      padding: 6px 4px;
+    }
+    .qty-input {
+      width: 68px !important;
+      flex: 0 0 68px;
+    }
+  }
 </style>
 </head>
 <body>
-<h1>Box Scanner</h1>
+<div class="app-shell">
+  <!-- Top Industrial Header -->
+  <header class="topbar">
+    <div class="brand-group">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+          <path d="m3.3 7 8.7 5 8.7-5"/>
+          <path d="M12 22V12"/>
+        </svg>
+      </span>
+      <div class="brand-title-wrap">
+        <h1>Box Scanner</h1>
+        <span id="nfcModeBadge" class="status-chip">Checking NFC…</span>
+      </div>
+    </div>
 
-<div class="panel">
-  <div id="listStatus">No product list loaded.</div>
-  <label class="filebutton grey" style="margin:8px 0 0">Load product list (products.csv)
-    <input id="file" type="file" accept=".csv,text/csv" hidden>
-  </label>
+    <div class="header-actions">
+      <button type="button" id="toggleSimBtn" class="icon-btn" aria-expanded="false" aria-controls="simTray" title="Toggle NFC Simulator &amp; Sample CSV Tray">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="2"/>
+          <rect x="9" y="9" width="6" height="6"/>
+          <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+        </svg>
+        <span>Sim Lab</span>
+      </button>
+      <button type="button" id="themeToggleBtn" class="icon-btn" title="Switch between Daylight Light and Warehouse Dark theme">
+        <span id="themeIcon" aria-hidden="true">☾</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Sticky Feedback Banner -->
+  <div id="message" role="status" aria-live="polite">Load the product list once, then press Start scanning.</div>
+
+  <!-- Primary Scanner Action & Live KPI Strip -->
+  <section class="scanner-deck" aria-label="Scanner Controls and Inventory Totals">
+    <div class="scan-actions">
+      <button type="button" id="start">
+        <span class="scan-dot" aria-hidden="true"></span>
+        <span id="startLabel">Start scanning</span>
+      </button>
+      <button type="button" id="cancelWrite" hidden>Cancel writing</button>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-cell">
+        <b id="boxCount">0</b>
+        <span class="kpi-label">Boxes</span>
+      </div>
+      <div class="kpi-cell">
+        <b id="rollCount">0</b>
+        <span class="kpi-label">Drum rolls</span>
+      </div>
+      <div class="kpi-cell">
+        <b id="tubeCount">0</b>
+        <span class="kpi-label">Meter tubes</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Collapsible Virtual NFC & Sample CSV Simulator Tray -->
+  <section id="simTray" class="sim-tray" aria-label="NFC and Product Catalogue Simulator" hidden>
+    <div class="sim-header">
+      <div class="sim-header-left">
+        <span class="sim-header-title">NFC &amp; CSV Simulator</span>
+        <span id="simScanState" class="sim-scan-pill">Scanner idle</span>
+      </div>
+      <div class="sim-header-right">
+        <label class="sim-toggle" for="simNfcToggle">
+          <input id="simNfcToggle" type="checkbox" checked>
+          <span>Virtual NFC</span>
+        </label>
+        <button type="button" id="hideSimBtn" class="btn-ghost btn-sm">Hide</button>
+      </div>
+    </div>
+
+    <div class="sim-body">
+      <div class="sim-catalogue-bar">
+        <div class="sim-bar-actions">
+          <button type="button" id="simLoadProducts" class="btn-sm">Load sample products.csv (8 items)</button>
+          <button type="button" id="simDownloadSampleCsv" class="btn-secondary btn-sm">Download sample CSV</button>
+        </div>
+      </div>
+
+      <details id="simCsvDetails" class="sim-subdrawer">
+        <summary>Inspect or edit sample products.csv rows</summary>
+        <textarea id="simCsvEditor" class="mono-area" rows="6" style="margin-top:6px" aria-label="Sample products CSV editor"></textarea>
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <button type="button" id="simApplyCsv" class="btn-sm">Apply edited CSV</button>
+        </div>
+      </details>
+
+      <div class="sim-tags-head">
+        <span class="sim-tags-label">Virtual NTAG216 Stickers (850 B limit)</span>
+        <button type="button" id="simResetTags" class="btn-ghost btn-sm">Reset stickers</button>
+      </div>
+      <p id="simHint" class="sim-hint">Press <b>Start scanning</b> above, then tap any sticker below. When <b>Write to sticker</b> is active on a box, tapping a sticker overwrites it.</p>
+
+      <div id="virtualTags" class="tag-grid"></div>
+
+      <details id="simCustomDetails" class="sim-subdrawer" style="margin-top:10px">
+        <summary>Custom sticker payload &amp; read-error test</summary>
+        <textarea id="simCustomTag" class="mono-area" rows="4" style="margin-top:6px" aria-label="Custom NFC sticker text payload">BOX R04-S2-B09
+DR-NYL-10-BLU,120
+MT-PEX-16-WHT,4x60</textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;font-size:0.74rem;color:var(--text-muted)">
+          <span id="simCustomBytes" class="mono">0 / 850 bytes</span>
+          <span>Supports <code>6x25</code> multiplication &amp; blank qty</span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+          <button type="button" id="simTapCustom" class="btn-sm">Tap custom sticker</button>
+          <button type="button" id="simTapError" class="btn-secondary btn-sm">Simulate bad tap (read error)</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- Segmented Workspace Navigation Tabs -->
+  <nav class="workspace-tabs" role="tablist" aria-label="Inventory Workspace Views">
+    <button type="button" id="tabBtnBoxes" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panelBoxes">
+      <span>Boxes</span>
+      <span id="tabBadgeBoxes" class="tab-badge">0</span>
+    </button>
+    <button type="button" id="tabBtnReconcile" class="tab-btn" role="tab" aria-selected="false" aria-controls="panelReconcile">
+      <span>Reconcile</span>
+      <span id="tabBadgeReconcile" class="tab-badge">0</span>
+    </button>
+    <button type="button" id="tabBtnExport" class="tab-btn" role="tab" aria-selected="false" aria-controls="panelExport">
+      <span>Catalogue &amp; Export</span>
+      <span id="tabBadgeExport" class="tab-badge">0</span>
+    </button>
+  </nav>
+
+  <main>
+    <!-- TAB 1: BOXES -->
+    <section id="panelBoxes" role="tabpanel" aria-labelledby="tabBtnBoxes">
+      <div class="section-card">
+        <div class="quick-add-row">
+          <input id="newBox" type="text" class="mono" placeholder="New box code, e.g. R02-S3-B05" aria-label="New box code">
+          <button type="button" id="addBox">+ Add box</button>
+        </div>
+        <small class="helper-caption">For a new sticker: add the box code, add its items, then press <b>Write to sticker</b>.</small>
+      </div>
+
+      <div id="boxToolbar" class="filter-toolbar" hidden>
+        <div class="search-wrap">
+          <input id="boxSearch" type="search" placeholder="Filter boxes or SKU…" aria-label="Filter scanned boxes or SKU">
+          <button type="button" id="clearBoxSearch" class="clear-search-btn" title="Clear filter" hidden>✕</button>
+        </div>
+        <button type="button" id="toggleAllBoxesBtn" class="btn-secondary btn-sm" hidden>Collapse all</button>
+      </div>
+
+      <div id="boxes"></div>
+    </section>
+
+    <!-- TAB 2: RECONCILE TOTALS -->
+    <section id="panelReconcile" role="tabpanel" aria-labelledby="tabBtnReconcile" hidden>
+      <div class="reconcile-controls">
+        <div class="filter-pills" role="group" aria-label="Filter reconciliation rows">
+          <button type="button" id="recFilterAll" class="filter-pill active">All (0)</button>
+          <button type="button" id="recFilterDiff" class="filter-pill">Discrepancies (0)</button>
+          <button type="button" id="recFilterMatch" class="filter-pill">Matched (0)</button>
+          <button type="button" id="recFilterIssue" class="filter-pill">Blank / Unknown (0)</button>
+        </div>
+        <label class="sim-toggle" for="recShowUncounted">
+          <input id="recShowUncounted" type="checkbox">
+          <span>Show uncounted SKUs</span>
+        </label>
+      </div>
+
+      <div id="totals"></div>
+    </section>
+
+    <!-- TAB 3: CATALOGUE & EXPORT -->
+    <section id="panelExport" role="tabpanel" aria-labelledby="tabBtnExport" hidden>
+      <div class="section-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div>
+            <h2 class="section-heading">Product Catalogue (products.csv)</h2>
+            <div id="listStatus" style="font-size:0.83rem;color:var(--text-muted)">No product list loaded.</div>
+          </div>
+          <button type="button" id="loadSampleCatalogueBtn" class="btn-secondary btn-sm">Load sample catalogue</button>
+        </div>
+
+        <label id="dropZone" class="drop-zone" for="file">
+          <span class="drop-zone-title">Choose products.csv or drag &amp; drop here</span>
+          <span class="drop-zone-sub">Columns: Unique ID, Type, Material, Size, Colour, Length, Unit, Master Qty</span>
+          <input id="file" type="file" accept=".csv,text/csv" hidden>
+        </label>
+
+        <div id="catalogueBrowser" style="margin-top:12px" hidden>
+          <input id="catalogueSearch" type="search" placeholder="Search loaded catalogue items…" aria-label="Search loaded catalogue items" style="min-height:36px;font-size:0.84rem">
+          <div id="catalogueList" class="catalogue-list"></div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <h2 class="section-heading">Export, Share &amp; Reset Count</h2>
+        <small class="helper-caption" style="margin-top:0;margin-bottom:10px">Exports UTF-8 CSV files ready for Microsoft Excel, Teams, or email.</small>
+
+        <div class="export-grid">
+          <button type="button" id="exportTotals" class="green">Export totals by item (CSV)</button>
+          <button type="button" id="exportBoxes" class="green">Export box by box (CSV)</button>
+        </div>
+
+        <div class="export-stack">
+          <button type="button" id="share">Share the count (email, Teams…)</button>
+        </div>
+
+        <div id="csvPreviewBox">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+            <b id="csvPreviewTitle" class="mono" style="font-size:0.82rem">Exported CSV Preview</b>
+            <div style="display:flex;gap:6px">
+              <button type="button" id="copyCsvBtn" class="btn-secondary btn-sm">Copy CSV</button>
+              <button type="button" id="closeCsvBtn" class="btn-secondary btn-sm">Close</button>
+            </div>
+          </div>
+          <textarea id="csvPreviewText" class="mono-area" rows="7" readonly aria-label="Exported CSV preview text"></textarea>
+        </div>
+
+        <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border-subtle)">
+          <button type="button" id="clear" class="grey btn-block">Clear the count (start again)</button>
+        </div>
+      </div>
+    </section>
+  </main>
 </div>
-
-<div id="message">Load the product list once, then press Start scanning.</div>
-<button id="start">Start scanning</button>
-<button id="cancelWrite" class="grey" hidden>Cancel writing</button>
-
-<div class="counts">
-  <div><b id="boxCount">0</b>Boxes</div>
-  <div><b id="rollCount">0</b>Drum rolls</div>
-  <div><b id="tubeCount">0</b>Meter tubes</div>
-</div>
-
-<div id="boxes"></div>
-
-<div class="panel">
-  <div class="addrow">
-    <input id="newBox" placeholder="New box code, e.g. R02-S3-B05">
-    <button id="addBox">Add box</button>
-  </div>
-  <small>For a new sticker: add the box, add its items, then press Write to sticker.</small>
-</div>
-
-<h3>Totals by item</h3>
-<div id="totals"></div>
-
-<button id="share">Share the count (email, Teams…)</button>
-<button id="exportTotals" class="green">Export totals by item (CSV)</button>
-<button id="exportBoxes" class="green">Export box by box (CSV)</button>
-<button id="clear" class="grey">Clear the count (start again)</button>
 
 <datalist id="ids"></datalist>
 
 <script>
 "use strict";
-var BOX_KEY = "boxScannerList", PRODUCT_KEY = "boxScannerProducts";
+var BOX_KEY = "boxScannerList", PRODUCT_KEY = "boxScannerProducts", THEME_KEY = "boxScannerTheme";
 var TAG_LIMIT = 850;          /* usable bytes on an NTAG216, roughly */
+var NativeNDEFReader = window.NDEFReader || null;
 var boxes = read(BOX_KEY, []);
 var products = read(PRODUCT_KEY, {});
 var reader = null, writing = false, writeAbort = null, audio = null;
+
+var activeTab = "boxes";
+var reconcileFilter = "all";
+var expandedBoxes = {};
+var msgFlashTimer = null;
+
+/* Expand first box or any box with issues on initial load */
+boxes.forEach(function (b, idx) {
+  var hasIssue = b.items.some(function (it) { return it.qty === "" || !products[it.id.toUpperCase()]; });
+  if (idx === 0 || hasIssue) expandedBoxes[b.name.toUpperCase()] = true;
+});
 
 function $(id) { return document.getElementById(id); }
 
@@ -100,10 +1681,23 @@ function store(key, value) {
 
 function save() { store(BOX_KEY, boxes); }
 
+function byteLen(str) {
+  return new TextEncoder().encode(str || "").length;
+}
+
 function say(text, good) {
   var m = $("message");
   m.textContent = text;
   m.className = good === undefined ? "" : (good ? "good" : "bad");
+  clearTimeout(msgFlashTimer);
+  m.classList.add("flash");
+  msgFlashTimer = setTimeout(function () { m.classList.remove("flash"); }, 140);
+}
+
+function ensureAudio() {
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  if (Ctx && !audio) audio = new Ctx();
+  if (audio && audio.state === "suspended") audio.resume();
 }
 
 function beep(good) {
@@ -123,10 +1717,108 @@ function el(tag, text, cls) {
   return e;
 }
 
-/* ---------- product list ---------- */
+/* ---------- Theme Switcher ---------- */
+function applyTheme(theme) {
+  var t = theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", t);
+  $("themeIcon").textContent = t === "dark" ? "☀" : "☾";
+  $("themeLabel").textContent = t === "dark" ? "Light" : "Dark";
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+}
+
+(function initTheme() {
+  var saved = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+  applyTheme(saved || "light");
+})();
+
+$("themeToggleBtn").onclick = function () {
+  var cur = document.documentElement.getAttribute("data-theme");
+  applyTheme(cur === "dark" ? "light" : "dark");
+};
+
+/* ---------- Simulator Tray Visibility ---------- */
+function setSimTrayOpen(open) {
+  $("simTray").hidden = !open;
+  $("toggleSimBtn").setAttribute("aria-expanded", open ? "true" : "false");
+  $("toggleSimBtn").classList.toggle("active", open);
+}
+
+$("toggleSimBtn").onclick = function () {
+  setSimTrayOpen($("simTray").hidden);
+};
+
+$("hideSimBtn").onclick = function () {
+  setSimTrayOpen(false);
+};
+
+/* ---------- Segmented Workspace Tabs ---------- */
+function setActiveTab(tab) {
+  activeTab = tab;
+  var map = {
+    boxes: [$("tabBtnBoxes"), $("panelBoxes")],
+    reconcile: [$("tabBtnReconcile"), $("panelReconcile")],
+    export: [$("tabBtnExport"), $("panelExport")]
+  };
+  Object.keys(map).forEach(function (k) {
+    var isCurrent = k === tab;
+    map[k][0].classList.toggle("active", isCurrent);
+    map[k][0].setAttribute("aria-selected", isCurrent ? "true" : "false");
+    map[k][1].hidden = !isCurrent;
+  });
+}
+
+$("tabBtnBoxes").onclick = function () { setActiveTab("boxes"); };
+$("tabBtnReconcile").onclick = function () { setActiveTab("reconcile"); };
+$("tabBtnExport").onclick = function () { setActiveTab("export"); };
+
+function jumpToBox(boxName) {
+  var key = boxName.toUpperCase();
+  expandedBoxes[key] = true;
+  if ($("boxSearch").value) {
+    $("boxSearch").value = "";
+    $("clearBoxSearch").hidden = true;
+  }
+  setActiveTab("boxes");
+  draw();
+  var esc = (window.CSS && CSS.escape) ? CSS.escape(key) : key.replace(/["\\]/g, "\\$&");
+  var target = document.querySelector('[data-box-code="' + esc + '"]');
+  if (target) {
+    target.scrollIntoView({ behavior: "smooth", block: "center" });
+    target.classList.add("jump-highlight");
+    setTimeout(function () { target.classList.remove("jump-highlight"); }, 1400);
+  }
+}
+
+/* Non-blocking two-tap confirm (works reliably on mobile & sandboxed previews) */
+function armConfirm(btn, promptText, action) {
+  var originalText = btn.textContent;
+  var timer = null;
+  btn.onclick = function (e) {
+    if (e) e.stopPropagation();
+    if (btn.dataset.armed === "1") {
+      clearTimeout(timer);
+      btn.dataset.armed = "";
+      btn.classList.remove("danger");
+      btn.textContent = originalText;
+      action();
+      return;
+    }
+    btn.dataset.armed = "1";
+    btn.textContent = promptText;
+    btn.classList.add("danger");
+    timer = setTimeout(function () {
+      btn.dataset.armed = "";
+      btn.classList.remove("danger");
+      btn.textContent = originalText;
+    }, 3000);
+  };
+}
+
+/* ---------- Product List ---------- */
 function parseCsv(text) {
   var rows = [], row = [], cell = "", quoted = false;
-  text = text.replace(/^﻿/, "");
+  text = text.replace(/^\uFEFF/, "");
   for (var i = 0; i < text.length; i++) {
     var c = text[i];
     if (quoted) {
@@ -161,7 +1853,7 @@ function readProducts(text) {
   return out;
 }
 
-function info(id) { return products[id.toUpperCase()]; }
+function info(id) { return products[(id || "").toUpperCase()]; }
 
 function describe(p) {
   return [p.type, p.material, p.size && p.size + " mm", p.colour, p.length].filter(Boolean).join(" · ");
@@ -173,19 +1865,58 @@ function unitOf(id) {
   return /^MT-/i.test(id) ? "tubes" : "rolls";
 }
 
+function renderCatalogueBrowser() {
+  var keys = Object.keys(products).sort();
+  var browser = $("catalogueBrowser");
+  if (!keys.length) {
+    browser.hidden = true;
+    return;
+  }
+  browser.hidden = false;
+  var q = ($("catalogueSearch").value || "").trim().toUpperCase();
+  var listEl = $("catalogueList");
+  listEl.textContent = "";
+  var shown = 0;
+  keys.forEach(function (k) {
+    var p = products[k];
+    var desc = describe(p);
+    if (q && p.id.toUpperCase().indexOf(q) < 0 && desc.toUpperCase().indexOf(q) < 0) return;
+    shown++;
+    var row = el("div", undefined, "cat-item");
+    var left = el("div");
+    left.appendChild(el("b", p.id, "mono"));
+    left.appendChild(el("div", desc || "—", "helper-caption"));
+    row.appendChild(left);
+    var right = el("div", "Master: " + (p.master || "—") + " " + p.unit, "mono");
+    right.style.whiteSpace = "nowrap";
+    right.style.fontSize = "0.76rem";
+    right.style.color = "var(--text-secondary)";
+    row.appendChild(right);
+    listEl.appendChild(row);
+  });
+  if (!shown) {
+    listEl.appendChild(el("div", "No matching catalogue items.", "cat-item"));
+  }
+}
+
 function showListStatus() {
-  var n = Object.keys(products).length;
+  var keys = Object.keys(products);
+  var n = keys.length;
   $("listStatus").textContent = n ? "Product list loaded: " + n + " items." : "No product list loaded.";
+  $("tabBadgeExport").textContent = n;
   var ids = $("ids");
   ids.textContent = "";
-  Object.keys(products).forEach(function (k) {
+  keys.sort().forEach(function (k) {
     var o = el("option", describe(products[k]));
     o.value = products[k].id;
     ids.appendChild(o);
   });
+  renderCatalogueBrowser();
 }
 
-/* ---------- stickers ---------- */
+$("catalogueSearch").oninput = renderCatalogueBrowser;
+
+/* ---------- Stickers ---------- */
 /* "150" gives 150, "6x25" gives 150, anything else is left blank */
 function readQty(text) {
   var t = (text || "").trim();
@@ -227,25 +1958,48 @@ function addSticker(text) {
     say(box.name + " is already in the count. It was not counted again.", false);
     return;
   }
+  expandedBoxes[box.name.toUpperCase()] = true;
   boxes.unshift(box);
   save();
+  if (activeTab !== "boxes") setActiveTab("boxes");
   draw();
   var unknown = box.items.filter(function (it) { return !info(it.id); }).length;
-  beep(!unknown);
+  var blanks = box.items.filter(function (it) { return it.qty === ""; }).length;
+  var clean = !unknown && !blanks;
+  beep(clean);
+  var notes = [];
+  if (unknown) notes.push(unknown + " not in product list");
+  if (blanks) notes.push(blanks + " blank qty");
   say("Added " + box.name + " (" + box.items.length + " items)." +
-      (unknown ? " " + unknown + " not in the product list, shown in red." : ""), !unknown);
+      (notes.length ? " Check: " + notes.join(", ") + "." : ""), clean);
 }
 
 function writeSticker(box) {
-  if (!("NDEFReader" in window)) { say("Writing needs Chrome on an Android phone.", false); return; }
-  if (writing) { say("Already waiting for a sticker. Tap it, or press Cancel writing.", false); return; }
-  if (box.items.some(function (it) { return it.qty === ""; })) { say("Fill in the red quantities first.", false); return; }
+  if (!("NDEFReader" in window)) {
+    say("Writing needs Chrome on an Android phone (or enable Virtual NFC in Sim Lab).", false);
+    return;
+  }
+  if (writing) {
+    say("Already waiting for a sticker. Tap it, or press Cancel writing.", false);
+    return;
+  }
+  if (box.items.some(function (it) { return it.qty === ""; })) {
+    say("Fill in the red blank quantities in " + box.name + " first.", false);
+    return;
+  }
   var text = stickerText(box);
-  var size = new TextEncoder().encode(text).length;
-  if (size > TAG_LIMIT) { say("Too much for one sticker (" + size + " bytes). Split this box into two codes.", false); return; }
+  var size = byteLen(text);
+  if (size > TAG_LIMIT) {
+    say("Too much for one sticker (" + size + " bytes). Split this box into two codes.", false);
+    return;
+  }
+  ensureAudio();
   writing = true;
   writeAbort = new AbortController();
   $("cancelWrite").hidden = false;
+  if (!NativeNDEFReader && window.NDEFReader === SimulatedNDEFReader) {
+    setSimTrayOpen(true);
+  }
   say("Now tap ONLY the sticker on box " + box.name + ". Its old contents will be replaced.");
   new NDEFReader().write({ records: [{ recordType: "text", data: text, lang: "en" }] }, { signal: writeAbort.signal })
     .then(function () {
@@ -258,11 +2012,11 @@ function writeSticker(box) {
     .then(function () {
       $("cancelWrite").hidden = true;
       /* wait a moment so the same tap is not also read as a new scan */
-      setTimeout(function () { writing = false; }, 1500);
+      setTimeout(function () { writing = false; }, 400);
     });
 }
 
-/* ---------- screen ---------- */
+/* ---------- Reconciliation & Totals ---------- */
 function itemTotals() {
   var map = {};
   boxes.slice().reverse().forEach(function (b) {   /* oldest first, the order they were scanned */
@@ -282,54 +2036,225 @@ function itemTotals() {
   });
 }
 
+function updateTabBadges(totalsList) {
+  var boxIssues = boxes.some(function (b) {
+    return b.items.some(function (it) { return it.qty === "" || !info(it.id); });
+  });
+  var bBadge = $("tabBadgeBoxes");
+  bBadge.textContent = boxes.length;
+  bBadge.classList.toggle("alert", boxIssues);
+
+  var diffOrIssues = totalsList.filter(function (t) {
+    return t.blank || !info(t.id) || (t.difference !== "" && t.difference !== 0);
+  }).length;
+  var rBadge = $("tabBadgeReconcile");
+  rBadge.textContent = totalsList.length;
+  rBadge.classList.toggle("alert", diffOrIssues > 0);
+}
+
+function setReconcileFilter(f) {
+  reconcileFilter = f;
+  $("recFilterAll").classList.toggle("active", f === "all");
+  $("recFilterDiff").classList.toggle("active", f === "diff");
+  $("recFilterMatch").classList.toggle("active", f === "match");
+  $("recFilterIssue").classList.toggle("active", f === "issue");
+  drawTotals();
+}
+
+$("recFilterAll").onclick = function () { setReconcileFilter("all"); };
+$("recFilterDiff").onclick = function () { setReconcileFilter("diff"); };
+$("recFilterMatch").onclick = function () { setReconcileFilter("match"); };
+$("recFilterIssue").onclick = function () { setReconcileFilter("issue"); };
+$("recShowUncounted").onchange = function () { drawTotals(); };
+
 function drawTotals() {
-  var list = itemTotals();
+  var countedList = itemTotals();
   var sum = function (unit) {
-    return list.reduce(function (n, t) { return n + (t.unit === unit ? t.counted : 0); }, 0);
+    return countedList.reduce(function (n, t) { return n + (t.unit === unit ? t.counted : 0); }, 0);
   };
   $("boxCount").textContent = boxes.length;
   $("rollCount").textContent = sum("rolls");
   $("tubeCount").textContent = sum("tubes");
+  updateTabBadges(countedList);
+
+  var displayList = countedList.slice();
+  if ($("recShowUncounted").checked) {
+    var seen = {};
+    countedList.forEach(function (t) { seen[t.id.toUpperCase()] = true; });
+    Object.keys(products).sort().forEach(function (k) {
+      if (!seen[k]) {
+        var p = products[k];
+        var m = p.master !== "" ? Number(p.master) : "";
+        displayList.push({
+          id: p.id,
+          counted: 0,
+          blank: false,
+          boxes: [],
+          unit: p.unit,
+          master: m,
+          difference: m === "" ? "" : -m
+        });
+      }
+    });
+    displayList.sort(function (a, b) { return a.id.localeCompare(b.id); });
+  }
+
+  var isDiff = function (t) { return t.difference !== "" && t.difference !== 0; };
+  var isIssue = function (t) { return t.blank || !info(t.id); };
+  var isMatch = function (t) { return t.difference === 0 && !t.blank && Boolean(info(t.id)); };
+
+  $("recFilterAll").textContent = "All (" + displayList.length + ")";
+  $("recFilterDiff").textContent = "Discrepancies (" + displayList.filter(isDiff).length + ")";
+  $("recFilterMatch").textContent = "Matched (" + displayList.filter(isMatch).length + ")";
+  $("recFilterIssue").textContent = "Blank / Unknown (" + displayList.filter(isIssue).length + ")";
+
+  var filtered = displayList.filter(function (t) {
+    if (reconcileFilter === "diff") return isDiff(t);
+    if (reconcileFilter === "match") return isMatch(t);
+    if (reconcileFilter === "issue") return isIssue(t);
+    return true;
+  });
 
   var area = $("totals");
   area.textContent = "";
-  if (!list.length) { area.appendChild(el("div", "Nothing counted yet.", "panel")); return; }
-  var table = el("table");
-  var row = function (cells, tag, last) {
-    var tr = el("tr");
-    cells.forEach(function (c, i) { tr.appendChild(el(tag, c, i === 3 ? last : "")); });
-    table.appendChild(tr);
-  };
-  row(["Unique ID", "Counted", "Excel", "Difference"], "th");
-  list.forEach(function (t) {
-    var d = t.difference;
-    row([t.id, t.counted, t.master === "" ? "?" : t.master, d === "" ? "?" : (d > 0 ? "+" + d : d)], "td", d !== 0 ? "diff" : "");
+  if (!displayList.length) {
+    var empty = el("div", undefined, "empty-state");
+    empty.appendChild(el("b", "Nothing counted yet"));
+    empty.appendChild(el("span", "Scan boxes or add a box in the Boxes tab to reconcile totals against Excel Master Qty."));
+    area.appendChild(empty);
+    return;
+  }
+  if (!filtered.length) {
+    var none = el("div", undefined, "empty-state");
+    none.appendChild(el("b", "No items match this filter"));
+    none.appendChild(el("span", "Switch filter pills above to inspect all counted SKUs."));
+    area.appendChild(none);
+    return;
+  }
+
+  var wrap = el("div", undefined, "reconcile-table-wrap");
+  var table = el("table", undefined, "rec-table");
+  var thead = el("thead");
+  var htr = el("tr");
+  ["Unique ID & Boxes", "Counted", "Excel", "Difference"].forEach(function (h) {
+    htr.appendChild(el("th", h));
   });
-  area.appendChild(table);
-  area.appendChild(el("small", "Differences are only true once every box holding that item has been scanned."));
+  thead.appendChild(htr);
+  table.appendChild(thead);
+
+  var tbody = el("tbody");
+  filtered.forEach(function (t) {
+    var tr = el("tr");
+    var p = info(t.id);
+
+    /* Column 1: SKU + specs + warnings + clickable Box chips */
+    var tdId = el("td");
+    tdId.appendChild(el("span", t.id, "rec-sku-title mono"));
+    if (p) {
+      tdId.appendChild(el("span", describe(p) + " (" + t.unit + ")", "rec-sku-sub"));
+    } else {
+      var unk = el("span", "Not in product list (" + t.unit + ")", "rec-sku-sub");
+      unk.style.color = "var(--bad)";
+      unk.style.fontWeight = "700";
+      tdId.appendChild(unk);
+    }
+    if (t.blank) {
+      var blk = el("span", "Blank quantity left in box", "pill pill-bad");
+      blk.style.marginTop = "4px";
+      tdId.appendChild(blk);
+    }
+    if (t.boxes.length) {
+      var chips = el("div", undefined, "rec-box-chips");
+      t.boxes.forEach(function (bName) {
+        var chip = el("button", bName, "box-jump-chip mono");
+        chip.type = "button";
+        chip.title = "Open box " + bName;
+        chip.onclick = function () { jumpToBox(bName); };
+        chips.appendChild(chip);
+      });
+      tdId.appendChild(chips);
+    } else {
+      tdId.appendChild(el("span", "Uncounted (0 boxes)", "rec-sku-sub"));
+    }
+    tr.appendChild(tdId);
+
+    /* Column 2: Counted */
+    var tdCount = el("td", String(t.counted), "mono");
+    tdCount.style.fontWeight = "700";
+    tr.appendChild(tdCount);
+
+    /* Column 3: Excel Master */
+    var tdMaster = el("td", t.master === "" ? "?" : String(t.master), "mono");
+    tdMaster.style.color = "var(--text-muted)";
+    tr.appendChild(tdMaster);
+
+    /* Column 4: Signed Difference Badge */
+    var tdDiff = el("td");
+    var d = t.difference;
+    var diffText = d === "" ? "?" : (d > 0 ? "+" + d : String(d));
+    var pillCls = "pill mono ";
+    if (d === "" || t.blank) pillCls += (t.blank ? "pill-warn" : "pill-neutral");
+    else if (d === 0) pillCls += "pill-good";
+    else pillCls += "pill-bad";
+    tdDiff.appendChild(el("span", diffText, pillCls));
+    tr.appendChild(tdDiff);
+
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  wrap.appendChild(table);
+  area.appendChild(wrap);
+
+  var note = el("small", "Differences are only final once every box holding that item has been scanned. Tap any box chip to inspect it.", "helper-caption");
+  area.appendChild(note);
 }
 
-function itemRow(box, it, index) {
-  var row = el("div", undefined, "item");
-  var p = info(it.id);
-  row.appendChild(el("b", it.id));
-  row.appendChild(el("small", p ? describe(p) + " (" + p.unit + ")" : "Not in the product list", p ? "" : "unknown"));
+/* ---------- Box Cards & Item Rows ---------- */
+function summarizeBoxUnits(box) {
+  var rolls = 0, tubes = 0;
+  box.items.forEach(function (it) {
+    if (it.qty === "") return;
+    if (unitOf(it.id) === "tubes") tubes += Number(it.qty);
+    else rolls += Number(it.qty);
+  });
+  var parts = [box.items.length + (box.items.length === 1 ? " item" : " items")];
+  if (rolls > 0) parts.push(rolls + " rolls");
+  if (tubes > 0) parts.push(tubes + " tubes");
+  return parts.join(" · ");
+}
 
-  var controls = el("div", undefined, "qtyrow");
-  var input = el("input", undefined, it.qty === "" ? "missing" : "");
+function itemRow(box, it, index, onQtyChange) {
+  var row = el("div", undefined, "item-row");
+  var p = info(it.id);
+
+  var top = el("div", undefined, "item-top");
+  top.appendChild(el("span", it.id, "item-sku mono"));
+  top.appendChild(el("span", unitOf(it.id), "pill pill-neutral"));
+  row.appendChild(top);
+
+  row.appendChild(el("small", p ? describe(p) : "Not in the product list", "item-desc" + (p ? "" : " unknown")));
+
+  var controls = el("div", undefined, "qty-controls");
+  var input = el("input", undefined, "qty-input mono" + (it.qty === "" ? " missing" : ""));
   input.type = "number";
   input.min = "0";
   input.inputMode = "numeric";
+  input.placeholder = "Blank";
+  input.setAttribute("aria-label", "Quantity for " + it.id + " in " + box.name);
   input.value = it.qty;
+
   var set = function (value) {
     it.qty = value === "" ? "" : Math.max(0, Number(value));
-    input.className = it.qty === "" ? "missing" : "";
+    input.classList.toggle("missing", it.qty === "");
     save();
     drawTotals();
+    if (onQtyChange) onQtyChange();
   };
   input.oninput = function () { set(input.value); };
+
   var step = function (n) {
-    var b = el("button", (n > 0 ? "+" : "−") + Math.abs(n), "grey");
+    var b = el("button", (n > 0 ? "+" : "−") + Math.abs(n), "grey step-btn");
+    b.type = "button";
     b.onclick = function () { set((Number(it.qty) || 0) + n); input.value = it.qty; };
     return b;
   };
@@ -338,51 +2263,205 @@ function itemRow(box, it, index) {
   controls.appendChild(input);
   controls.appendChild(step(1));
   controls.appendChild(step(5));
-  var remove = el("button", "✕", "grey");
+
+  var remove = el("button", "✕", "grey item-del-btn");
+  remove.type = "button";
   remove.title = "Remove this item from the box";
-  remove.onclick = function () {
-    if (!confirm("Remove " + it.id + " from box " + box.name + "?")) return;
+  armConfirm(remove, "Sure?", function () {
     box.items.splice(index, 1);
     save();
     draw();
-  };
+    say("Removed " + it.id + " from " + box.name + ".");
+  });
   controls.appendChild(remove);
   row.appendChild(controls);
   return row;
 }
 
 function boxCard(box, index) {
-  var card = el("div", undefined, "box");
-  card.appendChild(el("h2", box.name));
-  box.items.forEach(function (it, i) { card.appendChild(itemRow(box, it, i)); });
+  var key = box.name.toUpperCase();
+  var isExpanded = Boolean(expandedBoxes[key]);
+  var card = el("div", undefined, "box-card" + (isExpanded ? " expanded" : ""));
+  card.setAttribute("data-box-code", key);
 
-  var add = el("div", undefined, "addrow");
-  var id = el("input");
-  id.setAttribute("list", "ids");
-  id.placeholder = "Add item: type the ID";
-  var qty = el("input", undefined, "q");
-  qty.type = "number";
-  qty.min = "0";
-  qty.placeholder = "Qty";
-  var button = el("button", "Add", "grey");
-  button.onclick = function () { addItem(box, id.value, qty.value); };
-  add.appendChild(id);
-  add.appendChild(qty);
-  add.appendChild(button);
-  card.appendChild(add);
+  /* Collapsible Box Header */
+  var headerBtn = el("button", undefined, "box-header");
+  headerBtn.type = "button";
+  headerBtn.setAttribute("aria-expanded", isExpanded ? "true" : "false");
 
-  var write = el("button", "Write to sticker");
-  write.onclick = function () { writeSticker(box); };
-  card.appendChild(write);
+  var headerTop = el("div", undefined, "box-header-top");
+  var titleGroup = el("div", undefined, "box-title-group");
+  titleGroup.appendChild(el("span", "▸", "box-chevron"));
+  titleGroup.appendChild(el("span", box.name, "box-code mono"));
+  var badgesWrap = el("span", undefined, "box-title-group");
+  titleGroup.appendChild(badgesWrap);
+  headerTop.appendChild(titleGroup);
 
-  var remove = el("button", "Remove box from this count", "grey");
-  remove.onclick = function () {
-    if (!confirm("Remove " + box.name + " from this count? The sticker is not changed.")) return;
+  var bytesLabel = el("span", "", "mono");
+  bytesLabel.style.fontSize = "0.75rem";
+  bytesLabel.style.color = "var(--text-muted)";
+  headerTop.appendChild(bytesLabel);
+  headerBtn.appendChild(headerTop);
+
+  var headerMeta = el("div", undefined, "box-header-meta");
+  var summaryText = el("span", "");
+  headerMeta.appendChild(summaryText);
+
+  var capWrap = el("span", undefined, "capacity-meter");
+  var capTime = el("span", box.time);
+  var capTrack = el("span", undefined, "capacity-track");
+  var capFill = el("span", undefined, "capacity-fill");
+  capTrack.appendChild(capFill);
+  capWrap.appendChild(capTime);
+  capWrap.appendChild(capTrack);
+  headerMeta.appendChild(capWrap);
+  headerBtn.appendChild(headerMeta);
+
+  headerBtn.onclick = function () {
+    expandedBoxes[key] = !expandedBoxes[key];
+    card.classList.toggle("expanded", Boolean(expandedBoxes[key]));
+    headerBtn.setAttribute("aria-expanded", expandedBoxes[key] ? "true" : "false");
+    syncExpandCollapseBtn();
+  };
+  card.appendChild(headerBtn);
+
+  /* Box Body */
+  var body = el("div", undefined, "box-body");
+
+  var writeBtn = el("button", "Write to sticker", "write-btn");
+  writeBtn.type = "button";
+
+  var refreshBoxMeta = function () {
+    var size = byteLen(stickerText(box));
+    var pct = Math.min(100, Math.round((size / TAG_LIMIT) * 100));
+    bytesLabel.textContent = size + " / " + TAG_LIMIT + " B";
+    capFill.style.width = pct + "%";
+    capFill.className = "capacity-fill" + (size > TAG_LIMIT ? " over" : (size > 700 ? " warn" : ""));
+
+    summaryText.textContent = summarizeBoxUnits(box);
+
+    var blanks = box.items.filter(function (it) { return it.qty === ""; }).length;
+    var unknowns = box.items.filter(function (it) { return !info(it.id); }).length;
+    badgesWrap.textContent = "";
+    if (!box.items.length) badgesWrap.appendChild(el("span", "Empty", "pill pill-neutral"));
+    if (blanks) badgesWrap.appendChild(el("span", blanks + " blank qty", "pill pill-bad"));
+    if (unknowns) badgesWrap.appendChild(el("span", unknowns + " unknown", "pill pill-warn"));
+    if (size > TAG_LIMIT) badgesWrap.appendChild(el("span", "Over 850 B", "pill pill-bad"));
+
+    card.classList.toggle("has-issue", Boolean(blanks || unknowns || size > TAG_LIMIT));
+    writeBtn.textContent = "Write to sticker (" + size + " B)";
+  };
+
+  box.items.forEach(function (it, i) {
+    body.appendChild(itemRow(box, it, i, refreshBoxMeta));
+  });
+
+  /* Add Item Composer with Live SKU Preview & Quick-Fill Chips */
+  var composer = el("div", undefined, "composer-box");
+  var addRow = el("div", undefined, "composer-row");
+  var idInput = el("input", undefined, "composer-id mono");
+  idInput.setAttribute("list", "ids");
+  idInput.placeholder = "Add item ID (e.g. DR-PVC-16-BLK)";
+  idInput.setAttribute("aria-label", "Add item Unique ID to " + box.name);
+
+  var qtyInput = el("input", undefined, "composer-qty mono");
+  qtyInput.placeholder = "Qty / 6x25";
+  qtyInput.setAttribute("aria-label", "Quantity or multiplication expression for new item in " + box.name);
+
+  var addBtn = el("button", "+ Add", "btn-secondary composer-add-btn");
+  addBtn.type = "button";
+
+  var previewEl = el("div", "Tip: Supports 6x25 multiplication in Qty", "composer-preview");
+  var chipsEl = el("div", undefined, "quick-sku-chips");
+
+  var updateComposerPreview = function () {
+    var rawId = idInput.value.trim();
+    var rawQty = qtyInput.value.trim();
+    var parsedQ = readQty(rawQty);
+    var qtyHint = rawQty ? (parsedQ !== "" ? " · Qty → " + parsedQ : " · Qty → blank") : "";
+    chipsEl.textContent = "";
+
+    if (!rawId) {
+      previewEl.className = "composer-preview";
+      previewEl.textContent = (Object.keys(products).length
+        ? "Type an ID to see product specs"
+        : "Supports 6x25 multiplication in Qty") + qtyHint;
+      return;
+    }
+
+    var exact = info(rawId);
+    if (exact) {
+      previewEl.className = "composer-preview matched";
+      previewEl.textContent = "✓ " + describe(exact) + " (" + exact.unit + ", Master " + exact.master + ")" + qtyHint;
+      return;
+    }
+
+    var catalogKeys = Object.keys(products);
+    if (catalogKeys.length) {
+      var upper = rawId.toUpperCase();
+      var matches = catalogKeys.filter(function (k) {
+        return k.indexOf(upper) >= 0 || describe(products[k]).toUpperCase().indexOf(upper) >= 0;
+      }).slice(0, 4);
+
+      if (matches.length) {
+        previewEl.className = "composer-preview";
+        previewEl.textContent = "Tap a matching SKU below:" + qtyHint;
+        matches.forEach(function (mKey) {
+          var pItem = products[mKey];
+          var chip = el("button", pItem.id, "sku-chip-btn mono");
+          chip.type = "button";
+          chip.onclick = function () {
+            idInput.value = pItem.id;
+            updateComposerPreview();
+            qtyInput.focus();
+          };
+          chipsEl.appendChild(chip);
+        });
+      } else {
+        previewEl.className = "composer-preview invalid";
+        previewEl.textContent = "Not in loaded product list" + qtyHint;
+      }
+    } else {
+      previewEl.className = "composer-preview";
+      previewEl.textContent = "Unit fallback: " + unitOf(rawId) + qtyHint;
+    }
+  };
+
+  idInput.oninput = updateComposerPreview;
+  qtyInput.oninput = updateComposerPreview;
+
+  var submitAdd = function () { addItem(box, idInput.value, qtyInput.value); };
+  addBtn.onclick = submitAdd;
+  idInput.onkeydown = function (e) { if (e.key === "Enter") submitAdd(); };
+  qtyInput.onkeydown = function (e) { if (e.key === "Enter") submitAdd(); };
+
+  addRow.appendChild(idInput);
+  addRow.appendChild(qtyInput);
+  addRow.appendChild(addBtn);
+  composer.appendChild(addRow);
+  composer.appendChild(previewEl);
+  composer.appendChild(chipsEl);
+  body.appendChild(composer);
+
+  /* Box Footer Actions */
+  var footer = el("div", undefined, "box-footer");
+  writeBtn.onclick = function () { writeSticker(box); };
+  footer.appendChild(writeBtn);
+
+  var removeBtn = el("button", "Remove box", "grey remove-box-btn");
+  removeBtn.type = "button";
+  armConfirm(removeBtn, "Tap again: remove " + box.name, function () {
     boxes.splice(index, 1);
+    delete expandedBoxes[key];
     save();
     draw();
-  };
-  card.appendChild(remove);
+    say("Removed box " + box.name + " from this count.");
+  });
+  footer.appendChild(removeBtn);
+  body.appendChild(footer);
+
+  refreshBoxMeta();
+  card.appendChild(body);
   return card;
 }
 
@@ -396,20 +2475,82 @@ function addItem(box, id, qty) {
     say(id + " is already in this box. Change its quantity instead.", false);
     return;
   }
+  expandedBoxes[box.name.toUpperCase()] = true;
   box.items.push({ id: id, qty: readQty(qty) });
   save();
   draw();
   say("Added " + id + " to " + box.name + ".", true);
 }
 
+function syncExpandCollapseBtn() {
+  var btn = $("toggleAllBoxesBtn");
+  if (boxes.length < 2) {
+    btn.hidden = true;
+    return;
+  }
+  btn.hidden = false;
+  var anyExpanded = boxes.some(function (b) { return Boolean(expandedBoxes[b.name.toUpperCase()]); });
+  btn.textContent = anyExpanded ? "Collapse all" : "Expand all";
+}
+
+$("toggleAllBoxesBtn").onclick = function () {
+  var anyExpanded = boxes.some(function (b) { return Boolean(expandedBoxes[b.name.toUpperCase()]); });
+  boxes.forEach(function (b) {
+    expandedBoxes[b.name.toUpperCase()] = !anyExpanded;
+  });
+  draw();
+};
+
+$("boxSearch").oninput = function () {
+  $("clearBoxSearch").hidden = !$("boxSearch").value;
+  draw();
+};
+
+$("clearBoxSearch").onclick = function () {
+  $("boxSearch").value = "";
+  $("clearBoxSearch").hidden = true;
+  draw();
+};
+
 function draw() {
   var area = $("boxes");
   area.textContent = "";
-  boxes.forEach(function (box, i) { area.appendChild(boxCard(box, i)); });
+
+  $("boxToolbar").hidden = boxes.length === 0;
+  syncExpandCollapseBtn();
+
+  var q = ($("boxSearch").value || "").trim().toUpperCase();
+
+  if (!boxes.length) {
+    var empty = el("div", undefined, "empty-state");
+    empty.appendChild(el("b", "No boxes scanned yet"));
+    empty.appendChild(el("span", "Press Start scanning and tap an NFC box sticker, or enter a new box code above."));
+    area.appendChild(empty);
+  } else {
+    var shown = 0;
+    boxes.forEach(function (box, i) {
+      if (q) {
+        var matchBox = box.name.toUpperCase().indexOf(q) >= 0;
+        var matchItem = box.items.some(function (it) {
+          var p = info(it.id);
+          return it.id.toUpperCase().indexOf(q) >= 0 || (p && describe(p).toUpperCase().indexOf(q) >= 0);
+        });
+        if (!matchBox && !matchItem) return;
+      }
+      shown++;
+      area.appendChild(boxCard(box, i));
+    });
+    if (!shown) {
+      var noMatch = el("div", undefined, "empty-state");
+      noMatch.appendChild(el("b", "No boxes match \"" + $("boxSearch").value.trim() + "\""));
+      noMatch.appendChild(el("span", "Clear the filter to see all " + boxes.length + " scanned boxes."));
+      area.appendChild(noMatch);
+    }
+  }
   drawTotals();
 }
 
-/* ---------- export ---------- */
+/* ---------- CSV Export & Share ---------- */
 function csv(rows) {
   return rows.map(function (r) {
     return r.map(function (value) {
@@ -451,11 +2592,11 @@ function fileName(prefix) {
          "-" + two(d.getHours()) + two(d.getMinutes()) + ".csv";
 }
 
-/* opens the phone's share menu with both CSV files attached */
+/* Opens the phone's share menu with both CSV files attached */
 function share() {
   if (!boxes.length) { say("Nothing to share yet.", false); return; }
   var files = [["totals", totalsCsv()], ["boxes", boxesCsv()]].map(function (f) {
-    return new File(["﻿" + f[1]], fileName(f[0]), { type: "text/csv" });
+    return new File(["\uFEFF" + f[1]], fileName(f[0]), { type: "text/csv" });
   });
   if (!navigator.canShare || !navigator.canShare({ files: files })) {
     say("This browser cannot share files. Use the Export buttons instead.", false);
@@ -469,10 +2610,17 @@ function share() {
     });
 }
 
+function showCsvPreview(name, text) {
+  $("csvPreviewTitle").textContent = "Preview: " + name;
+  $("csvPreviewText").value = text;
+  $("csvPreviewBox").className = "open";
+}
+
 function download(prefix, text) {
   if (!boxes.length) { say("Nothing to export yet.", false); return; }
   var name = fileName(prefix);
-  var url = URL.createObjectURL(new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" }));
+  showCsvPreview(name, text);
+  var url = URL.createObjectURL(new Blob(["\uFEFF" + text], { type: "text/csv;charset=utf-8" }));
   var a = el("a");
   a.href = url;
   a.download = name;
@@ -480,12 +2628,11 @@ function download(prefix, text) {
   a.click();
   a.remove();
   setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-  say("Saved " + name + " in the phone's Downloads folder.", true);
+  say("Exported " + name + " (preview shown below).", true);
 }
 
-/* ---------- buttons ---------- */
-$("file").onchange = function () {
-  var file = $("file").files[0];
+/* ---------- Catalogue File Picker & Drag-and-Drop ---------- */
+function handleProductCsvFile(file) {
   if (!file) return;
   file.text().then(function (text) {
     var list = readProducts(text);
@@ -495,41 +2642,82 @@ $("file").onchange = function () {
     store(PRODUCT_KEY, products);
     showListStatus();
     draw();
-    say("Product list loaded.", true);
+    say("Product list loaded (" + Object.keys(products).length + " items).", true);
   });
+}
+
+$("file").onchange = function () {
+  handleProductCsvFile($("file").files[0]);
 };
 
+var dropZone = $("dropZone");
+dropZone.ondragover = function (e) {
+  e.preventDefault();
+  dropZone.classList.add("dragover");
+};
+dropZone.ondragleave = function () {
+  dropZone.classList.remove("dragover");
+};
+dropZone.ondrop = function (e) {
+  e.preventDefault();
+  dropZone.classList.remove("dragover");
+  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+    handleProductCsvFile(e.dataTransfer.files[0]);
+  }
+};
+
+/* ---------- Buttons ---------- */
 $("addBox").onclick = function () {
   var name = $("newBox").value.trim().replace(/^BOX\s+/i, "");
   if (!name) { say("Type a box code first.", false); return; }
   if (findBox(name)) { say(name + " is already in the count.", false); return; }
+  expandedBoxes[name.toUpperCase()] = true;
   boxes.unshift({ name: name, time: new Date().toLocaleString(), items: [] });
   $("newBox").value = "";
   save();
   draw();
   say("Added box " + name + ". Now add its items.", true);
 };
+$("newBox").onkeydown = function (e) { if (e.key === "Enter") $("addBox").click(); };
 
 $("share").onclick = share;
 $("exportTotals").onclick = function () { download("totals", totalsCsv()); };
 $("exportBoxes").onclick = function () { download("boxes", boxesCsv()); };
 $("cancelWrite").onclick = function () { if (writeAbort) writeAbort.abort(); };
 
-$("clear").onclick = function () {
-  if (!boxes.length || !confirm("Clear the whole count? Export first if you need it.")) return;
+$("closeCsvBtn").onclick = function () { $("csvPreviewBox").className = ""; };
+$("copyCsvBtn").onclick = function () {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText($("csvPreviewText").value).then(function () {
+      say("CSV copied to clipboard.", true);
+    });
+  }
+};
+
+armConfirm($("clear"), "Tap again to clear the whole count", function () {
+  if (!boxes.length) { say("Count is already empty."); return; }
   boxes = [];
+  expandedBoxes = {};
   save();
   draw();
+  $("csvPreviewBox").className = "";
   say("Count cleared.");
-};
+});
+
+function setStartScanningUi(active) {
+  var btn = $("start");
+  btn.disabled = active;
+  btn.classList.toggle("is-scanning", active);
+  $("startLabel").textContent = active ? "Scanning active — tap a box sticker" : "Start scanning";
+}
 
 $("start").onclick = function () {
   if (!("NDEFReader" in window)) {
-    say("This browser cannot read NFC. Use Chrome on an Android phone, and open the page by its https address.", false);
+    say("This browser cannot read NFC. Use Chrome on an Android phone, or turn on Virtual NFC in Sim Lab.", false);
+    setSimTrayOpen(true);
     return;
   }
-  var Ctx = window.AudioContext || window.webkitAudioContext;
-  if (Ctx && !audio) audio = new Ctx();
+  ensureAudio();
   $("start").disabled = true;
   reader = new NDEFReader();
   reader.onreading = function (event) {
@@ -549,14 +2737,246 @@ $("start").onclick = function () {
     say("Could not read that sticker. Hold the phone still and tap again.", false);
   };
   reader.scan().then(function () {
-    $("start").textContent = "Scanning… tap a box";
+    setStartScanningUi(true);
     say("Ready. Tap a box.", true);
   }).catch(function (error) {
-    $("start").disabled = false;
+    setStartScanningUi(false);
     say("Could not start: " + error.message + " Check that NFC is on and allow it when asked.", false);
   });
 };
 
+/* ---------- Virtual NFC & Sample CSV Simulator ---------- */
+var SAMPLE_PRODUCTS_CSV = [
+  "Unique ID,Type,Material,Size,Colour,Length,Unit,Master Qty",
+  "DR-PVC-16-BLK,Drum Roll,PVC,16,Black,100m,rolls,200",
+  "DR-XLPE-25-RED,Drum Roll,XLPE,25,Red,50m,rolls,80",
+  "DR-NYL-10-BLU,Drum Roll,Nylon,10,Blue,200m,rolls,120",
+  "DR-LSZH-20-WHT,Drum Roll,LSZH,20,White,100m,rolls,60",
+  "MT-HDPE-20-BLU,Meter Tube,HDPE,20,Blue,3m,tubes,150",
+  "MT-PVC-32-GRY,Meter Tube,PVC,32,Grey,3m,tubes,90",
+  "MT-PEX-16-WHT,Meter Tube,PEX,16,White,2m,tubes,240",
+  "MT-PP-25-GRN,Meter Tube,PP,25,Green,4m,tubes,100"
+].join("\n");
+
+function defaultVirtualTags() {
+  return [
+    {
+      label: "Sticker A · R01-S1-B01",
+      text: "BOX R01-S1-B01\nDR-PVC-16-BLK,150\nDR-XLPE-25-RED,80\nMT-HDPE-20-BLU,6x25"
+    },
+    {
+      label: "Sticker B · Blank Qty",
+      text: "BOX R01-S2-B04\nDR-PVC-16-BLK,50\nMT-PVC-32-GRY,"
+    },
+    {
+      label: "Sticker C · Unknown SKU",
+      text: "BOX R02-S3-B05\nDR-LSZH-20-WHT,60\nXX-OLD-99,15"
+    },
+    {
+      label: "Sticker D · Empty Tag",
+      text: ""
+    }
+  ];
+}
+
+var virtualTags = defaultVirtualTags();
+var simActiveScanner = null;
+var simPendingWrite = null;
+
+function SimulatedNDEFReader() {
+  this.onreading = null;
+  this.onreadingerror = null;
+}
+
+SimulatedNDEFReader.prototype.scan = function () {
+  simActiveScanner = this;
+  updateSimStatus();
+  return Promise.resolve();
+};
+
+SimulatedNDEFReader.prototype.write = function (message, options) {
+  return new Promise(function (resolve, reject) {
+    var abortErr = function () {
+      var err = new Error("Write aborted");
+      err.name = "AbortError";
+      return err;
+    };
+    if (options && options.signal && options.signal.aborted) {
+      reject(abortErr());
+      return;
+    }
+    simPendingWrite = { message: message, resolve: resolve, reject: reject };
+    renderVirtualTags();
+    updateSimStatus();
+    if (options && options.signal) {
+      options.signal.addEventListener("abort", function () {
+        if (simPendingWrite) {
+          simPendingWrite = null;
+          renderVirtualTags();
+          updateSimStatus();
+          reject(abortErr());
+        }
+      }, { once: true });
+    }
+  });
+};
+
+function syncNfcProvider() {
+  if (NativeNDEFReader) {
+    $("nfcModeBadge").textContent = "Hardware NFC";
+    $("nfcModeBadge").className = "status-chip live";
+    $("simNfcToggle").checked = false;
+    $("simNfcToggle").disabled = true;
+    setSimTrayOpen(false);
+    return;
+  }
+  if ($("simNfcToggle").checked) {
+    window.NDEFReader = SimulatedNDEFReader;
+    $("nfcModeBadge").textContent = "Virtual NFC";
+    $("nfcModeBadge").className = "status-chip live";
+  } else {
+    delete window.NDEFReader;
+    simActiveScanner = null;
+    setStartScanningUi(false);
+    $("nfcModeBadge").textContent = "NFC Off";
+    $("nfcModeBadge").className = "status-chip";
+  }
+  updateSimStatus();
+}
+
+function updateSimStatus() {
+  var st = $("simScanState");
+  if (simPendingWrite) {
+    st.textContent = "Waiting to write — tap a sticker!";
+    st.className = "sim-scan-pill writing";
+  } else if (simActiveScanner) {
+    st.textContent = "Scanner listening";
+    st.className = "sim-scan-pill listening";
+  } else {
+    st.textContent = "Scanner idle";
+    st.className = "sim-scan-pill";
+  }
+}
+
+function tapPayload(text, tagIndex) {
+  ensureAudio();
+  if (simPendingWrite) {
+    var rec = simPendingWrite.message && simPendingWrite.message.records && simPendingWrite.message.records[0];
+    var writtenText = rec ? (typeof rec.data === "string" ? rec.data : new TextDecoder().decode(rec.data)) : "";
+    if (typeof tagIndex === "number") {
+      var firstLine = (writtenText.split(/\r?\n/)[0] || "").replace(/^BOX\s+/i, "").trim();
+      var prefix = "Sticker " + String.fromCharCode(65 + tagIndex);
+      if (firstLine) virtualTags[tagIndex].label = prefix + " · " + firstLine;
+      virtualTags[tagIndex].text = writtenText;
+    } else {
+      $("simCustomTag").value = writtenText;
+      updateCustomBytes();
+    }
+    var done = simPendingWrite;
+    simPendingWrite = null;
+    renderVirtualTags();
+    updateSimStatus();
+    done.resolve();
+    return;
+  }
+  if (!simActiveScanner || !simActiveScanner.onreading) {
+    say("Press 'Start scanning' first, then tap a virtual sticker.", false);
+    return;
+  }
+  var records = text
+    ? [{ recordType: "text", encoding: "utf-8", data: new TextEncoder().encode(text) }]
+    : [];
+  simActiveScanner.onreading({ message: { records: records } });
+}
+
+function renderVirtualTags() {
+  var grid = $("virtualTags");
+  grid.textContent = "";
+  virtualTags.forEach(function (tag, idx) {
+    var card = el("div", undefined, "tag-card" + (simPendingWrite ? " write-target" : ""));
+    var head = el("div", undefined, "tag-head");
+    head.appendChild(el("span", tag.label));
+    head.appendChild(el("span", byteLen(tag.text) + " / " + TAG_LIMIT + " B", "tag-bytes mono"));
+    card.appendChild(head);
+
+    card.appendChild(el("pre", tag.text || "(empty NTAG216 sticker)", "tag-pre mono"));
+
+    var btn = el("button", simPendingWrite ? "Write onto this sticker" : "Tap sticker", "btn-sm btn-block" + (simPendingWrite ? " green" : ""));
+    btn.id = "simTagBtn" + idx;
+    btn.type = "button";
+    btn.onclick = function () { tapPayload(tag.text, idx); };
+    card.appendChild(btn);
+    grid.appendChild(card);
+  });
+}
+
+function updateCustomBytes() {
+  var b = byteLen($("simCustomTag").value);
+  $("simCustomBytes").textContent = b + " / " + TAG_LIMIT + " bytes" + (b > TAG_LIMIT ? " (TOO LARGE)" : "");
+  $("simCustomBytes").style.color = b > TAG_LIMIT ? "var(--bad)" : "var(--text-muted)";
+}
+
+function loadSampleCatalogue() {
+  var list = readProducts(SAMPLE_PRODUCTS_CSV);
+  products = list;
+  store(PRODUCT_KEY, products);
+  $("simCsvEditor").value = SAMPLE_PRODUCTS_CSV;
+  showListStatus();
+  draw();
+  say("Sample products.csv loaded (" + Object.keys(products).length + " items). Ready to scan!", true);
+}
+
+$("simCsvEditor").value = SAMPLE_PRODUCTS_CSV;
+$("simNfcToggle").onchange = syncNfcProvider;
+$("simLoadProducts").onclick = loadSampleCatalogue;
+$("loadSampleCatalogueBtn").onclick = loadSampleCatalogue;
+
+$("simResetTags").onclick = function () {
+  virtualTags = defaultVirtualTags();
+  renderVirtualTags();
+  say("Virtual stickers A–D reset to defaults.");
+};
+
+$("simApplyCsv").onclick = function () {
+  var list = readProducts($("simCsvEditor").value);
+  if (!list) {
+    say("CSV must include Unique ID, Unit, and Master Qty columns.", false);
+    return;
+  }
+  products = list;
+  store(PRODUCT_KEY, products);
+  showListStatus();
+  draw();
+  say("Applied edited product list (" + Object.keys(products).length + " items).", true);
+};
+
+$("simDownloadSampleCsv").onclick = function () {
+  var url = URL.createObjectURL(new Blob(["\uFEFF" + $("simCsvEditor").value], { type: "text/csv;charset=utf-8" }));
+  var a = el("a");
+  a.href = url;
+  a.download = "products.csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  say("Downloaded sample products.csv.", true);
+};
+
+$("simCustomTag").oninput = updateCustomBytes;
+$("simTapCustom").onclick = function () { tapPayload($("simCustomTag").value); };
+$("simTapError").onclick = function () {
+  ensureAudio();
+  if (!simActiveScanner || !simActiveScanner.onreadingerror) {
+    say("Press 'Start scanning' first to test a read error.", false);
+    return;
+  }
+  simActiveScanner.onreadingerror();
+};
+
+syncNfcProvider();
+if (!NativeNDEFReader) setSimTrayOpen(true);
+renderVirtualTags();
+updateCustomBytes();
 showListStatus();
 draw();
 </script>
