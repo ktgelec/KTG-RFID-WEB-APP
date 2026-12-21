@@ -1,9 +1,420 @@
 Unique ID,Type,Material,Size,Colour,Length,Unit,Master Qty
-DR-PVC-16-BLK,Drum Roll,PVC,16,Black,100m,rolls,200
-DR-XLPE-25-RED,Drum Roll,XLPE,25,Red,50m,rolls,80
-DR-NYL-10-BLU,Drum Roll,Nylon,10,Blue,200m,rolls,120
-DR-LSZH-20-WHT,Drum Roll,LSZH,20,White,100m,rolls,60
-MT-HDPE-20-BLU,Meter Tube,HDPE,20,Blue,3m,tubes,150
-MT-PVC-32-GRY,Meter Tube,PVC,32,Grey,3m,tubes,90
-MT-PEX-16-WHT,Meter Tube,PEX,16,White,2m,tubes,240
-MT-PP-25-GRN,Meter Tube,PP,25,Green,4m,tubes,100
+DT-804K00021000008,Drum Tube,"Halogen-free, printed",0.8,Black,400m,rolls,16
+DT-804K00021000010,Drum Tube,"Halogen-free, printed",1,Black,400m,rolls,16
+DT-804K00021000015,Drum Tube,"Halogen-free, printed",1.5,Black,400m,rolls,10
+DT-804K00021000020,Drum Tube,"Halogen-free, printed",2,Black,400m,rolls,6
+DT-804K00021000040,Drum Tube,"Halogen-free, printed",4,Black,400m,rolls,3
+DT-804K00021000060,Drum Tube,"Halogen-free, printed",6,Black,200m,rolls,0
+DT-804K00021000070,Drum Tube,"Halogen-free, printed",7,Black,100m,rolls,15
+DT-804K00021000080,Drum Tube,"Halogen-free, printed",8,Black,100m,rolls,13
+DT-804K00021000090,Drum Tube,"Halogen-free, printed",9,Black,100m,rolls,15
+DT-804K00021000100,Drum Tube,"Halogen-free, printed",10,Black,100m,rolls,11
+DT-804K00021000120,Drum Tube,"Halogen-free, printed",12,Black,100m,rolls,11
+DT-804K00021000150,Drum Tube,"Halogen-free, printed",15,Black,100m,rolls,10
+DT-804K00021000160,Drum Tube,"Halogen-free, printed",16,Black,100m,rolls,4
+DT-804K00021000180,Drum Tube,"Halogen-free, printed",18,Black,100m,rolls,9
+DT-804K00021000200,Drum Tube,"Halogen-free, printed",20,Black,100m,rolls,7
+DT-804K00021000250,Drum Tube,"Halogen-free, printed",25,Black,50m,rolls,6
+DT-804K00021900010,Drum Tube,"Halogen-free, printed",1,White,400m,rolls,1
+DT-804K00021700010,Drum Tube,"Halogen-free, printed",1,Yellow,400m,rolls,1
+DT-804K00021400010,Drum Tube,"Halogen-free, printed",1,Blue,400m,rolls,1
+DT-804K00021300010,Drum Tube,"Halogen-free, printed",1,Green,400m,rolls,1
+DT-804K00021600080,Drum Tube,"Halogen-free, printed",8,Red,100m,rolls,1
+DT-804K00021700080,Drum Tube,"Halogen-free, printed",8,Yellow,100m,rolls,1
+DT-804K00021400080,Drum Tube,"Halogen-free, printed",8,Blue,100m,rolls,1
+DT-804K00021300080,Drum Tube,"Halogen-free, printed",8,Green,100m,rolls,1
+DT-804K00021900080,Drum Tube,"Halogen-free, printed",8,White,100m,rolls,1
+DT-804K00021600090,Drum Tube,"Halogen-free, printed",9,Red,100m,rolls,1
+DT-804K00021400090,Drum Tube,"Halogen-free, printed",9,Blue,100m,rolls,1
+DT-804K00021300090,Drum Tube,"Halogen-free, printed",9,Green,100m,rolls,1
+DT-804K00021900090,Drum Tube,"Halogen-free, printed",9,White,100m,rolls,1
+DT-804K00021600100,Drum Tube,"Halogen-free, printed",10,Red,100m,rolls,1
+DT-804K00021700100,Drum Tube,"Halogen-free, printed",10,Yellow,100m,rolls,1
+DT-804K00021300100,Drum Tube,"Halogen-free, printed",10,Green,100m,rolls,1
+DT-804K00021900100,Drum Tube,"Halogen-free, printed",10,White,100m,rolls,1
+DT-804K00021400100,Drum Tube,"Halogen-free, printed",10,Blue,100m,rolls,1
+DT-804K00021400015,Drum Tube,"Halogen-free, printed",1.5,Blue,400m,rolls,1
+DT-804K00021300015,Drum Tube,"Halogen-free, printed",1.5,Green,400m,rolls,1
+DT-804K00021600150,Drum Tube,"Halogen-free, printed",15,Red,100m,rolls,1
+DT-804K00021700150,Drum Tube,"Halogen-free, printed",15,Yellow,100m,rolls,1
+DT-804K00021400150,Drum Tube,"Halogen-free, printed",15,Blue,100m,rolls,1
+DT-804K00021300150,Drum Tube,"Halogen-free, printed",15,Green,100m,rolls,1
+DT-804K00021900015,Drum Tube,"Halogen-free, printed",1.5,White,400m,rolls,1
+DT-804K00021600015,Drum Tube,"Halogen-free, printed",1.5,Red,400m,rolls,1
+DT-804K00021700015,Drum Tube,"Halogen-free, printed",1.5,Yellow,400m,rolls,1
+DT-804K00021300120,Drum Tube,"Halogen-free, printed",12,Green,100m,rolls,1
+DT-804K00021900120,Drum Tube,"Halogen-free, printed",12,White,100m,rolls,1
+DT-804K00021400120,Drum Tube,"Halogen-free, printed",12,Blue,100m,rolls,1
+DT-804K00021600160,Drum Tube,"Halogen-free, printed",16,Red,100m,rolls,1
+DT-804K00021700160,Drum Tube,"Halogen-free, printed",16,Yellow,100m,rolls,1
+DT-804K00021400160,Drum Tube,"Halogen-free, printed",16,Blue,100m,rolls,1
+DT-804K00021300160,Drum Tube,"Halogen-free, printed",16,Green,100m,rolls,1
+DT-804K00021900200,Drum Tube,"Halogen-free, printed",20,White,100m,rolls,1
+DT-804K00021600120,Drum Tube,"Halogen-free, printed",12,Red,100m,rolls,1
+DT-804K00021700120,Drum Tube,"Halogen-free, printed",12,Yellow,100m,rolls,1
+DT-804K00021900150,Drum Tube,"Halogen-free, printed",15,White,100m,rolls,1
+DT-804K00021900160,Drum Tube,"Halogen-free, printed",16,White,100m,rolls,1
+DT-804K00021300180,Drum Tube,"Halogen-free, printed",18,Green,100m,rolls,1
+DT-804K00021700180,Drum Tube,"Halogen-free, printed",18,Yellow,100m,rolls,1
+DT-804K00021400180,Drum Tube,"Halogen-free, printed",18,Blue,100m,rolls,1
+DT-804K00021700090,Drum Tube,"Halogen-free, printed",9,Yellow,100m,rolls,1
+DT-804K00021600200,Drum Tube,"Halogen-free, printed",20,Red,100m,rolls,1
+DT-804K00021700070,Drum Tube,"Halogen-free, printed",7,Yellow,100m,rolls,1
+DT-804K00021600180,Drum Tube,"Halogen-free, printed",18,Red,100m,rolls,0
+DT-804K00021300060,Drum Tube,"Halogen-free, printed",6,Green,200m,rolls,1
+DT-804K00021900060,Drum Tube,"Halogen-free, printed",6,White,200m,rolls,1
+DT-804K00021600250,Drum Tube,"Halogen-free, printed",25,Red,50m,rolls,1
+DT-804K00021300050,Drum Tube,"Halogen-free, printed",5,Green,200m,rolls,1
+DT-804K00021700060,Drum Tube,"Halogen-free, printed",6,Yellow,200m,rolls,1
+DT-804K00021400060,Drum Tube,"Halogen-free, printed",6,Blue,200m,rolls,1
+DT-804K00021400070,Drum Tube,"Halogen-free, printed",7,Blue,100m,rolls,1
+DT-804K00021600070,Drum Tube,"Halogen-free, printed",7,Red,100m,rolls,1
+DT-804K00021900050,Drum Tube,"Halogen-free, printed",5,White,200m,rolls,1
+DT-804K00021900070,Drum Tube,"Halogen-free, printed",7,White,100m,rolls,1
+DT-804K00021600060,Drum Tube,"Halogen-free, printed",6,Red,200m,rolls,1
+DT-804K00021400200,Drum Tube,"Halogen-free, printed",20,Blue,100m,rolls,1
+DT-804K00020400010,Drum Tube,"Halogen-free, non-printed",1,Blue,400m,rolls,2
+DT-804K00020300010,Drum Tube,"Halogen-free, non-printed",1,Green,400m,rolls,2
+DT-804K00020900010,Drum Tube,"Halogen-free, non-printed",1,White,400m,rolls,2
+DT-804K00020600010,Drum Tube,"Halogen-free, non-printed",1,Red,400m,rolls,2
+DT-804K00020700010,Drum Tube,"Halogen-free, non-printed",1,Yellow,400m,rolls,1
+DT-804K00020600080,Drum Tube,"Halogen-free, non-printed",8,Red,100m,rolls,2
+DT-804K00020700080,Drum Tube,"Halogen-free, non-printed",8,Yellow,100m,rolls,1
+DT-804K00020400080,Drum Tube,"Halogen-free, non-printed",8,Blue,100m,rolls,2
+DT-804K00020300080,Drum Tube,"Halogen-free, non-printed",8,Green,100m,rolls,2
+DT-804K00020900080,Drum Tube,"Halogen-free, non-printed",8,White,100m,rolls,2
+DT-804K00020600090,Drum Tube,"Halogen-free, non-printed",9,Red,100m,rolls,2
+DT-804K00020700090,Drum Tube,"Halogen-free, non-printed",9,Yellow,100m,rolls,2
+DT-804K00020400090,Drum Tube,"Halogen-free, non-printed",9,Blue,100m,rolls,2
+DT-804K00020300090,Drum Tube,"Halogen-free, non-printed",9,Green,100m,rolls,2
+DT-804K00020900090,Drum Tube,"Halogen-free, non-printed",9,White,100m,rolls,2
+DT-804K00020600100,Drum Tube,"Halogen-free, non-printed",10,Red,100m,rolls,2
+DT-804K00020300100,Drum Tube,"Halogen-free, non-printed",10,Green,100m,rolls,2
+DT-804K00020900100,Drum Tube,"Halogen-free, non-printed",10,White,100m,rolls,2
+DT-804K00020700100,Drum Tube,"Halogen-free, non-printed",10,Yellow,100m,rolls,2
+DT-804K00020700150,Drum Tube,"Halogen-free, non-printed",15,Yellow,100m,rolls,2
+DT-804K00020400150,Drum Tube,"Halogen-free, non-printed",15,Blue,100m,rolls,2
+DT-804K00020600015,Drum Tube,"Halogen-free, non-printed",1.5,Red,400m,rolls,2
+DT-804K00020400015,Drum Tube,"Halogen-free, non-printed",1.5,Blue,400m,rolls,2
+DT-804K00020700015,Drum Tube,"Halogen-free, non-printed",1.5,Yellow,400m,rolls,2
+DT-804K00020300120,Drum Tube,"Halogen-free, non-printed",12,Green,100m,rolls,2
+DT-804K00020900120,Drum Tube,"Halogen-free, non-printed",12,White,100m,rolls,2
+DT-804K00020400120,Drum Tube,"Halogen-free, non-printed",12,Blue,100m,rolls,2
+DT-804K00020700160,Drum Tube,"Halogen-free, non-printed",16,Yellow,100m,rolls,2
+DT-804K00020400160,Drum Tube,"Halogen-free, non-printed",16,Blue,100m,rolls,2
+DT-804K00020400100,Drum Tube,"Halogen-free, non-printed",10,Blue,100m,rolls,2
+DT-804K00020600120,Drum Tube,"Halogen-free, non-printed",12,Red,100m,rolls,2
+DT-804K00020700120,Drum Tube,"Halogen-free, non-printed",12,Yellow,100m,rolls,2
+DT-804K00020300160,Drum Tube,"Halogen-free, non-printed",16,Green,100m,rolls,2
+DT-804K00020900160,Drum Tube,"Halogen-free, non-printed",16,White,100m,rolls,2
+DT-804K00020300150,Drum Tube,"Halogen-free, non-printed",15,Green,100m,rolls,2
+DT-804K00020700180,Drum Tube,"Halogen-free, non-printed",18,Yellow,100m,rolls,2
+DT-804K00020400180,Drum Tube,"Halogen-free, non-printed",18,Blue,100m,rolls,2
+DT-804K00020300200,Drum Tube,"Halogen-free, non-printed",20,Green,100m,rolls,2
+DT-804K00020400200,Drum Tube,"Halogen-free, non-printed",20,Blue,100m,rolls,1
+DT-804K00020900150,Drum Tube,"Halogen-free, non-printed",15,White,100m,rolls,2
+DT-804K00020300180,Drum Tube,"Halogen-free, non-printed",18,Green,100m,rolls,2
+DT-804K00020900180,Drum Tube,"Halogen-free, non-printed",18,White,100m,rolls,2
+DT-804K00020400070,Drum Tube,"Halogen-free, non-printed",7,Blue,100m,rolls,2
+DT-804K00020300070,Drum Tube,"Halogen-free, non-printed",7,Green,100m,rolls,3
+DT-804K00020400050,Drum Tube,"Halogen-free, non-printed",5,Blue,200m,rolls,3
+DT-804K00020600050,Drum Tube,"Halogen-free, non-printed",5,Red,200m,rolls,2
+DT-804K00020700050,Drum Tube,"Halogen-free, non-printed",5,Yellow,200m,rolls,1
+DT-804K00020300050,Drum Tube,"Halogen-free, non-printed",5,Green,200m,rolls,2
+DT-804K00020600250,Drum Tube,"Halogen-free, non-printed",25,Red,50m,rolls,1
+DT-804K00020700060,Drum Tube,"Halogen-free, non-printed",6,Yellow,200m,rolls,2
+DT-804K00020400060,Drum Tube,"Halogen-free, non-printed",6,Blue,200m,rolls,2
+DT-804K00020700070,Drum Tube,"Halogen-free, non-printed",7,Yellow,100m,rolls,2
+DT-804K00020300060,Drum Tube,"Halogen-free, non-printed",6,Green,200m,rolls,2
+DT-804K00020900060,Drum Tube,"Halogen-free, non-printed",6,White,200m,rolls,2
+DT-804K00020900070,Drum Tube,"Halogen-free, non-printed",7,White,100m,rolls,2
+DT-804K00020900050,Drum Tube,"Halogen-free, non-printed",5,White,200m,rolls,2
+DT-804K00020600070,Drum Tube,"Halogen-free, non-printed",7,Red,100m,rolls,2
+DT-804K00020600060,Drum Tube,"Halogen-free, non-printed",6,Red,200m,rolls,2
+DT-804K00020700200,Drum Tube,"Halogen-free, non-printed",20,Yellow,100m,rolls,2
+DT-804K00020600150,Drum Tube,"Halogen-free, non-printed",15,Red,100m,rolls,2
+DT-804K00020600160,Drum Tube,"Halogen-free, non-printed",16,Red,100m,rolls,2
+DT-804K00020600180,Drum Tube,"Halogen-free, non-printed",18,Red,100m,rolls,2
+DT-804K00020600200,Drum Tube,"Halogen-free, non-printed",20,Red,100m,rolls,2
+DT-804K00320990010,Drum Tube,Transparent,1,Clear,400m,rolls,2
+DT-804K00320990090001,Drum Tube,Transparent,9,Clear,100m,rolls,2
+DT-804K00320990015001,Drum Tube,Transparent,1.5,Clear,400m,rolls,2
+DT-804K00320990120001,Drum Tube,Transparent,12,Clear,100m,rolls,2
+DT-804K00320990160,Drum Tube,Transparent,16,Clear,100m,rolls,2
+DT-804K00320990100001,Drum Tube,Transparent,10,Clear,100m,rolls,1
+DT-804K00320990150001,Drum Tube,Transparent,15,Clear,100m,rolls,2
+DT-804K00320990080,Drum Tube,Transparent,8,Clear,100m,rolls,1
+DT-804K00320990180,Drum Tube,Transparent,18,Clear,100m,rolls,2
+DT-804K00320990070001,Drum Tube,Transparent,7,Clear,100m,rolls,2
+DT-804K00320990060002,Drum Tube,Transparent,6,Clear,200m,rolls,2
+DT-804K00320990050,Drum Tube,Transparent,5,Clear,200m,rolls,2
+DT-804K00320990200001,Drum Tube,Transparent,20,Clear,100m,rolls,2
+DT-803K00021000160001,Drum Tube,Inkjet-coded,16,Black,100m,rolls,1
+DT-804K00020900200,Drum Tube,"Halogen-free, non-printed",20,White,100m,rolls,1
+DT-804K00021300070,Drum Tube,"Halogen-free, printed",7,Green,100m,rolls,1
+MT-804K00021000010-1.2m,Meter Tube,"Halogen-free, printed",1,Black,1.2m,tubes,150
+MT-804K00021000010-1m,Meter Tube,"Halogen-free, printed",1,Black,1m,tubes,200
+MT-804K00021000015-1.2m,Meter Tube,"Halogen-free, printed",1.5,Black,1.2m,tubes,150
+MT-804K00021000015-1m,Meter Tube,"Halogen-free, printed",1.5,Black,1m,tubes,200
+MT-804K00021000020-1.2m,Meter Tube,"Halogen-free, printed",2,Black,1.2m,tubes,125
+MT-804K00021000020-1m,Meter Tube,"Halogen-free, printed",2,Black,1m,tubes,200
+MT-804K00021000035-1.2m,Meter Tube,"Halogen-free, printed",3.5,Black,1.2m,tubes,150
+MT-804K00021000035-1m,Meter Tube,"Halogen-free, printed",3.5,Black,1m,tubes,200
+MT-804K00021000040-1.2m,Meter Tube,"Halogen-free, printed",4,Black,1.2m,tubes,150
+MT-804K00021000040-1m,Meter Tube,"Halogen-free, printed",4,Black,1m,tubes,200
+MT-804K00021000045-1.2m,Meter Tube,"Halogen-free, printed",4.5,Black,1.2m,tubes,150
+MT-804K00021000045-1m,Meter Tube,"Halogen-free, printed",4.5,Black,1m,tubes,200
+MT-804K00021000050-1.2m,Meter Tube,"Halogen-free, printed",5,Black,1.2m,tubes,150
+MT-804K00021000050-1m,Meter Tube,"Halogen-free, printed",5,Black,1m,tubes,200
+MT-804K00021000055-1.2m,Meter Tube,"Halogen-free, printed",5.5,Black,1.2m,tubes,150
+MT-804K00021000055-1m,Meter Tube,"Halogen-free, printed",5.5,Black,1m,tubes,200
+MT-804K00021000065-1.2m,Meter Tube,"Halogen-free, printed",6.5,Black,1.2m,tubes,150
+MT-804K00021000065-1m,Meter Tube,"Halogen-free, printed",6.5,Black,1m,tubes,200
+MT-804K00021000070-1.2m,Meter Tube,"Halogen-free, printed",7,Black,1.2m,tubes,149
+MT-804K00021000070-1m,Meter Tube,"Halogen-free, printed",7,Black,1m,tubes,200
+MT-804K00021000090-1.2m,Meter Tube,"Halogen-free, printed",9,Black,1.2m,tubes,149
+MT-804K00021000090-1m,Meter Tube,"Halogen-free, printed",9,Black,1m,tubes,200
+MT-804K00021000110-1.2m,Meter Tube,"Halogen-free, printed",11,Black,1.2m,tubes,150
+MT-804K00021000110-1m,Meter Tube,"Halogen-free, printed",11,Black,1m,tubes,200
+MT-804K00021000130-1.2m,Meter Tube,"Halogen-free, printed",13,Black,1.2m,tubes,150
+MT-804K00021000130-1m,Meter Tube,"Halogen-free, printed",13,Black,1m,tubes,200
+MT-804K00021000140-1.2m,Meter Tube,"Halogen-free, printed",14,Black,1.2m,tubes,149
+MT-804K00021000140-1m,Meter Tube,"Halogen-free, printed",14,Black,1m,tubes,200
+MT-804K00122000010-1.2m,Meter Tube,"Halogen-free, printed with KTG",1,Black,1.2m,tubes,150
+MT-804K00122000010-1m,Meter Tube,"Halogen-free, printed with KTG",1,Black,1m,tubes,200
+MT-804K00122000015-1.2m,Meter Tube,"Halogen-free, printed with KTG",1.5,Black,1.2m,tubes,150
+MT-804K00122000015-1m,Meter Tube,"Halogen-free, printed with KTG",1.5,Black,1m,tubes,200
+MT-804K00122000020-1.2m,Meter Tube,"Halogen-free, printed with KTG",2,Black,1.2m,tubes,150
+MT-804K00122000020-1m,Meter Tube,"Halogen-free, printed with KTG",2,Black,1m,tubes,200
+MT-804K00122000025-1.2m,Meter Tube,"Halogen-free, printed with KTG",2.5,Black,1.2m,tubes,150
+MT-804K00122000025-1m,Meter Tube,"Halogen-free, printed with KTG",2.5,Black,1m,tubes,200
+MT-804K00122000035-1.2m,Meter Tube,"Halogen-free, printed with KTG",3.5,Black,1.2m,tubes,150
+MT-804K00122000035-1m,Meter Tube,"Halogen-free, printed with KTG",3.5,Black,1m,tubes,200
+MT-804K00122000040-1.2m,Meter Tube,"Halogen-free, printed with KTG",4,Black,1.2m,tubes,150
+MT-804K00122000040-1m,Meter Tube,"Halogen-free, printed with KTG",4,Black,1m,tubes,200
+MT-804K00122000045-1.2m,Meter Tube,"Halogen-free, printed with KTG",4.5,Black,1.2m,tubes,150
+MT-804K00122000045-1m,Meter Tube,"Halogen-free, printed with KTG",4.5,Black,1m,tubes,200
+MT-804K00122000050-1.2m,Meter Tube,"Halogen-free, printed with KTG",5,Black,1.2m,tubes,150
+MT-804K00122000050-1m,Meter Tube,"Halogen-free, printed with KTG",5,Black,1m,tubes,200
+MT-804K00122000070-1.2m,Meter Tube,"Halogen-free, printed with KTG",7,Black,1.2m,tubes,150
+MT-804K00122000070-1m,Meter Tube,"Halogen-free, printed with KTG",7,Black,1m,tubes,200
+MT-804K00122000080-1.2m,Meter Tube,"Halogen-free, printed with KTG",8,Black,1.2m,tubes,150
+MT-804K00122000080-1m,Meter Tube,"Halogen-free, printed with KTG",8,Black,1m,tubes,200
+MT-804K00122000105-1.2m,Meter Tube,"Halogen-free, printed",10.5,Black,1.2m,tubes,150
+MT-804K00122000105-1m,Meter Tube,"Halogen-free, printed",10.5,Black,1m,tubes,200
+MT-804K00122000110-1.2m,Meter Tube,"Halogen-free, printed with KTG",11,Black,1.2m,tubes,150
+MT-804K00122000110-1m,Meter Tube,"Halogen-free, printed with KTG",11,Black,1m,tubes,200
+MT-804K00122000130-1.2m,Meter Tube,"Halogen-free, printed with KTG",13,Black,1.2m,tubes,150
+MT-804K00122000130-1m,Meter Tube,"Halogen-free, printed with KTG",13,Black,1m,tubes,200
+MT-804K00122000030-1.2m,Meter Tube,"Halogen-free, printed with KTG",3,Black,1.2m,tubes,150
+MT-804K00122000030-1m,Meter Tube,"Halogen-free, printed with KTG",3,Black,1m,tubes,200
+MT-804K00122900030-1.2m,Meter Tube,"Halogen-free, printed with KTG",3,White,1.2m,tubes,150
+MT-804K00122900030-1m,Meter Tube,"Halogen-free, printed with KTG",3,White,1m,tubes,200
+MT-804K00122300030-1.2m,Meter Tube,"Halogen-free, printed with KTG",3,Green,1.2m,tubes,150
+MT-804K00122300030-1m,Meter Tube,"Halogen-free, printed with KTG",3,Green,1m,tubes,200
+MT-804K00122400030-1.2m,Meter Tube,"Halogen-free, printed with KTG",3,Blue,1.2m,tubes,150
+MT-804K00122400030-1m,Meter Tube,"Halogen-free, printed with KTG",3,Blue,1m,tubes,200
+MT-804K00021000030-1.2m,Meter Tube,"Halogen-free, printed",3,Black,1.2m,tubes,150
+MT-804K00021000030-1m,Meter Tube,"Halogen-free, printed",3,Black,1m,tubes,200
+MT-804K00021300030-1.2m,Meter Tube,"Halogen-free, printed",3,Green,1.2m,tubes,150
+MT-804K00021300030-1m,Meter Tube,"Halogen-free, printed",3,Green,1m,tubes,200
+MT-804K00021600030-1.2m,Meter Tube,"Halogen-free, printed",3,Red,1.2m,tubes,150
+MT-804K00021600030-1m,Meter Tube,"Halogen-free, printed",3,Red,1m,tubes,200
+MT-804K00021700030-1.2m,Meter Tube,"Halogen-free, printed",3,Yellow,1.2m,tubes,150
+MT-804K00021700030-1m,Meter Tube,"Halogen-free, printed",3,Yellow,1m,tubes,200
+MT-804K00021900030-1.2m,Meter Tube,"Halogen-free, printed",3,White,1.2m,tubes,150
+MT-804K00021900030-1m,Meter Tube,"Halogen-free, printed",3,White,1m,tubes,200
+MT-804K00122000060-1.2m,Meter Tube,"Halogen-free, printed with KTG",6,Black,1.2m,tubes,150
+MT-804K00122000060-1m,Meter Tube,"Halogen-free, printed with KTG",6,Black,1m,tubes,199
+MT-804K00122300060-1.2m,Meter Tube,"Halogen-free, printed with KTG",6,Green,1.2m,tubes,75
+MT-804K00122300060-1m,Meter Tube,"Halogen-free, printed with KTG",6,Green,1m,tubes,100
+MT-804K00122400060-1.2m,Meter Tube,"Halogen-free, printed with KTG",6,Blue,1.2m,tubes,150
+MT-804K00122400060-1m,Meter Tube,"Halogen-free, printed with KTG",6,Blue,1m,tubes,200
+MT-804K00122600060-1.2m,Meter Tube,"Halogen-free, printed with KTG",6,Red,1.2m,tubes,150
+MT-804K00122600060-1m,Meter Tube,"Halogen-free, printed with KTG",6,Red,1m,tubes,200
+MT-804K00122700060-1.2m,Meter Tube,"Halogen-free, printed with KTG",6,Yellow,1.2m,tubes,150
+MT-804K00122700060-1m,Meter Tube,"Halogen-free, printed with KTG",6,Yellow,1m,tubes,175
+MT-804K00122900060-1.2m,Meter Tube,"Halogen-free, printed with KTG",6,White,1.2m,tubes,150
+MT-804K00122900060-1m,Meter Tube,"Halogen-free, printed with KTG",6,White,1m,tubes,200
+MT-804K00021000060-1.2m,Meter Tube,"Halogen-free, printed",6,Black,1.2m,tubes,149
+MT-804K00021000060-1m,Meter Tube,"Halogen-free, printed",6,Black,1m,tubes,174
+MT-804K00021400060-1.2m,Meter Tube,"Halogen-free, printed",6,Blue,1.2m,tubes,150
+MT-804K00021400060-1m,Meter Tube,"Halogen-free, printed",6,Blue,1m,tubes,199
+MT-804K00021600060-1.2m,Meter Tube,"Halogen-free, printed",6,Red,1.2m,tubes,150
+MT-804K00021600060-1m,Meter Tube,"Halogen-free, printed",6,Red,1m,tubes,199
+MT-804K00021700060-1.2m,Meter Tube,"Halogen-free, printed",6,Yellow,1.2m,tubes,150
+MT-804K00021700060-1m,Meter Tube,"Halogen-free, printed",6,Yellow,1m,tubes,198
+MT-804K00021900060-1.2m,Meter Tube,"Halogen-free, printed",6,White,1.2m,tubes,150
+MT-804K00021900060-1m,Meter Tube,"Halogen-free, printed",6,White,1m,tubes,200
+MT-804K00021000080-1.2m,Meter Tube,"Halogen-free, printed",8,Black,1.2m,tubes,150
+MT-804K00021000080-1m,Meter Tube,"Halogen-free, printed",8,Black,1m,tubes,198
+MT-804K00021300080-1.2m,Meter Tube,"Halogen-free, printed",8,Green,1.2m,tubes,146
+MT-804K00021300080-1m,Meter Tube,"Halogen-free, printed",8,Green,1m,tubes,200
+MT-804K00021400080-1.2m,Meter Tube,"Halogen-free, printed",8,Blue,1.2m,tubes,149
+MT-804K00021400080-1m,Meter Tube,"Halogen-free, printed",8,Blue,1m,tubes,200
+MT-804K00021600080-1.2m,Meter Tube,"Halogen-free, printed",8,Red,1.2m,tubes,149
+MT-804K00021600080-1m,Meter Tube,"Halogen-free, printed",8,Red,1m,tubes,200
+MT-804K00021700080-1.2m,Meter Tube,"Halogen-free, printed",8,Yellow,1.2m,tubes,149
+MT-804K00021700080-1m,Meter Tube,"Halogen-free, printed",8,Yellow,1m,tubes,200
+MT-804K00021900080-1.2m,Meter Tube,"Halogen-free, printed",8,White,1.2m,tubes,150
+MT-804K00021900080-1m,Meter Tube,"Halogen-free, printed",8,White,1m,tubes,198
+MT-804K00122300090-1.2m,Meter Tube,"Halogen-free, printed with KTG",9,Green,1.2m,tubes,150
+MT-804K00122300090-1m,Meter Tube,"Halogen-free, printed with KTG",9,Green,1m,tubes,200
+MT-804K00122400090-1.2m,Meter Tube,"Halogen-free, printed with KTG",9,Blue,1.2m,tubes,150
+MT-804K00122400090-1m,Meter Tube,"Halogen-free, printed with KTG",9,Blue,1m,tubes,200
+MT-804K00122600090-1.2m,Meter Tube,"Halogen-free, printed with KTG",9,Red,1.2m,tubes,149
+MT-804K00122600090-1m,Meter Tube,"Halogen-free, printed with KTG",9,Red,1m,tubes,200
+MT-804K00122700090-1.2m,Meter Tube,"Halogen-free, printed with KTG",9,Yellow,1.2m,tubes,150
+MT-804K00122700090-1m,Meter Tube,"Halogen-free, printed with KTG",9,Yellow,1m,tubes,200
+MT-804K00021000100-1.2m,Meter Tube,"Halogen-free, printed",10,Black,1.2m,tubes,150
+MT-804K00021000100-1m,Meter Tube,"Halogen-free, printed",10,Black,1m,tubes,200
+MT-804K00021600100-1.2m,Meter Tube,"Halogen-free, printed",10,Red,1.2m,tubes,150
+MT-804K00021600100-1m,Meter Tube,"Halogen-free, printed",10,Red,1m,tubes,200
+MT-804K00021700100-1.2m,Meter Tube,"Halogen-free, printed",10,Yellow,1.2m,tubes,149
+MT-804K00021700100-1m,Meter Tube,"Halogen-free, printed",10,Yellow,1m,tubes,200
+MT-804K00021900100-1.2m,Meter Tube,"Halogen-free, printed",10,White,1.2m,tubes,150
+MT-804K00021900100-1m,Meter Tube,"Halogen-free, printed",10,White,1m,tubes,200
+MT-804K00122000120-1.2m,Meter Tube,"Halogen-free, printed with KTG",12,Black,1.2m,tubes,150
+MT-804K00122000120-1m,Meter Tube,"Halogen-free, printed with KTG",12,Black,1m,tubes,200
+MT-804K00122400120-1.2m,Meter Tube,"Halogen-free, printed with KTG",12,Blue,1.2m,tubes,150
+MT-804K00122400120-1m,Meter Tube,"Halogen-free, printed with KTG",12,Blue,1m,tubes,200
+MT-804K00122700120-1.2m,Meter Tube,"Halogen-free, printed with KTG",12,Yellow,1.2m,tubes,74
+MT-804K00122700120-1m,Meter Tube,"Halogen-free, printed with KTG",12,Yellow,1m,tubes,100
+MT-804K00122900120-1.2m,Meter Tube,"Halogen-free, printed with KTG",12,White,1.2m,tubes,150
+MT-804K00122900120-1m,Meter Tube,"Halogen-free, printed with KTG",12,White,1m,tubes,200
+MT-804K00021000120-1.2m,Meter Tube,"Halogen-free, printed",12,Black,1.2m,tubes,150
+MT-804K00021000120-1m,Meter Tube,"Halogen-free, printed",12,Black,1m,tubes,200
+MT-804K00021100120-1.2m,Meter Tube,"Halogen-free, printed",12,Brown,1.2m,tubes,149
+MT-804K00021100120-1m,Meter Tube,"Halogen-free, printed",12,Brown,1m,tubes,200
+MT-804K00021300120-1.2m,Meter Tube,"Halogen-free, printed",12,Green,1.2m,tubes,149
+MT-804K00021300120-1m,Meter Tube,"Halogen-free, printed",12,Green,1m,tubes,200
+MT-804K00021400120-1.2m,Meter Tube,"Halogen-free, printed",12,Blue,1.2m,tubes,149
+MT-804K00021400120-1m,Meter Tube,"Halogen-free, printed",12,Blue,1m,tubes,200
+MT-804K00122000150-1.2m,Meter Tube,"Halogen-free, printed with KTG",15,Black,1.2m,tubes,150
+MT-804K00122000150-1m,Meter Tube,"Halogen-free, printed with KTG",15,Black,1m,tubes,200
+MT-804K00122300150-1.2m,Meter Tube,"Halogen-free, printed with KTG",15,Green,1.2m,tubes,75
+MT-804K00122300150-1m,Meter Tube,"Halogen-free, printed with KTG",15,Green,1m,tubes,100
+MT-804K00122400150-1.2m,Meter Tube,"Halogen-free, printed with KTG",15,Blue,1.2m,tubes,74
+MT-804K00122400150-1m,Meter Tube,"Halogen-free, printed with KTG",15,Blue,1m,tubes,100
+MT-804K00021000150-1.2m,Meter Tube,"Halogen-free, printed",15,Black,1.2m,tubes,150
+MT-804K00021000150-1m,Meter Tube,"Halogen-free, printed",15,Black,1m,tubes,200
+MT-804K00021300150-1.2m,Meter Tube,"Halogen-free, printed",15,Green,1.2m,tubes,150
+MT-804K00021300150-1m,Meter Tube,"Halogen-free, printed",15,Green,1m,tubes,200
+MT-804K00021400150-1.2m,Meter Tube,"Halogen-free, printed",15,Blue,1.2m,tubes,150
+MT-804K00021400150-1m,Meter Tube,"Halogen-free, printed",15,Blue,1m,tubes,200
+MT-804K00021600150-1.2m,Meter Tube,"Halogen-free, printed",15,Red,1.2m,tubes,75
+MT-804K00021600150-1m,Meter Tube,"Halogen-free, printed",15,Red,1m,tubes,100
+MT-804K00021700150-1.2m,Meter Tube,"Halogen-free, printed",15,Yellow,1.2m,tubes,150
+MT-804K00021700150-1m,Meter Tube,"Halogen-free, printed",15,Yellow,1m,tubes,200
+MT-804K00021900150-1.2m,Meter Tube,"Halogen-free, printed",15,White,1.2m,tubes,75
+MT-804K00021900150-1m,Meter Tube,"Halogen-free, printed",15,White,1m,tubes,100
+MT-804K00122000200-1.2m,Meter Tube,"Halogen-free, printed with KTG",20,Black,1.2m,tubes,150
+MT-804K00122000200-1m,Meter Tube,"Halogen-free, printed with KTG",20,Black,1m,tubes,175
+MT-804K00122700200-1.2m,Meter Tube,"Halogen-free, printed with KTG",20,Yellow,1.2m,tubes,75
+MT-804K00122700200-1m,Meter Tube,"Halogen-free, printed with KTG",20,Yellow,1m,tubes,50
+MT-804K00021000180-1.2m,Meter Tube,"Halogen-free, printed",18,Black,1.2m,tubes,125
+MT-804K00021000180-1m,Meter Tube,"Halogen-free, printed",18,Black,1m,tubes,200
+MT-804K00021000200-1.2m,Meter Tube,"Halogen-free, printed",20,Black,1.2m,tubes,150
+MT-804K00021000200-1m,Meter Tube,"Halogen-free, printed",20,Black,1m,tubes,199
+MT-804K00021300200-1.2m,Meter Tube,"Halogen-free, printed",20,Green,1.2m,tubes,75
+MT-804K00021300200-1m,Meter Tube,"Halogen-free, printed",20,Green,1m,tubes,99
+MT-804K00021400200-1.2m,Meter Tube,"Halogen-free, printed",20,Blue,1.2m,tubes,75
+MT-804K00021400200-1m,Meter Tube,"Halogen-free, printed",20,Blue,1m,tubes,100
+MT-804K00021600200-1.2m,Meter Tube,"Halogen-free, printed",20,Red,1.2m,tubes,75
+MT-804K00021600200-1m,Meter Tube,"Halogen-free, printed",20,Red,1m,tubes,99
+MT-804K00021700200-1.2m,Meter Tube,"Halogen-free, printed",20,Yellow,1.2m,tubes,75
+MT-804K00021700200-1m,Meter Tube,"Halogen-free, printed",20,Yellow,1m,tubes,100
+MT-804K00021900200-1.2m,Meter Tube,"Halogen-free, printed",20,White,1.2m,tubes,75
+MT-804K00021900200-1m,Meter Tube,"Halogen-free, printed",20,White,1m,tubes,99
+MT-804K00021720200-1.2m,Meter Tube,"Halogen-free, printed",20,Orange,1.2m,tubes,74
+MT-804K00021720200-1m,Meter Tube,"Halogen-free, printed",20,Orange,1m,tubes,100
+MT-804K00122000220-1.2m,Meter Tube,"Halogen-free, printed with KTG",22,Black,1.2m,tubes,124
+MT-804K00122000220-1m,Meter Tube,"Halogen-free, printed with KTG",22,Black,1m,tubes,150
+MT-804K00122000250-1.2m,Meter Tube,"Halogen-free, printed with KTG",25,Black,1.2m,tubes,130
+MT-804K00122000250-1m,Meter Tube,"Halogen-free, printed with KTG",25,Black,1m,tubes,200
+MT-804K00122600250-1.2m,Meter Tube,"Halogen-free, printed with KTG",25,Red,1.2m,tubes,75
+MT-804K00122600250-1m,Meter Tube,"Halogen-free, printed with KTG",25,Red,1m,tubes,100
+MT-804K00021000250-1.2m,Meter Tube,"Halogen-free, printed",25,Black,1.2m,tubes,75
+MT-804K00021000250-1m,Meter Tube,"Halogen-free, printed",25,Black,1m,tubes,100
+MT-804K00021400250-1.2m,Meter Tube,"Halogen-free, printed",25,Blue,1.2m,tubes,75
+MT-804K00021400250-1m,Meter Tube,"Halogen-free, printed",25,Blue,1m,tubes,100
+MT-804K00021600250-1.2m,Meter Tube,"Halogen-free, printed",25,Red,1.2m,tubes,75
+MT-804K00021600250-1m,Meter Tube,"Halogen-free, printed",25,Red,1m,tubes,100
+MT-804K00021700250-1.2m,Meter Tube,"Halogen-free, printed",25,Yellow,1.2m,tubes,75
+MT-804K00021700250-1m,Meter Tube,"Halogen-free, printed",25,Yellow,1m,tubes,100
+MT-804K00021900250-1.2m,Meter Tube,"Halogen-free, printed",25,White,1.2m,tubes,75
+MT-804K00021900250-1m,Meter Tube,"Halogen-free, printed",25,White,1m,tubes,100
+MT-804K00021720250-1.2m,Meter Tube,"Halogen-free, printed",25,Orange,1.2m,tubes,75
+MT-804K00021720250-1m,Meter Tube,"Halogen-free, printed",25,Orange,1m,tubes,100
+MT-804K00021000300-1.2m,Meter Tube,"Halogen-free, printed",30,Black,1.2m,tubes,75
+MT-804K00021000300-1m,Meter Tube,"Halogen-free, printed",30,Black,1m,tubes,100
+MT-804K00021100300-1.2m,Meter Tube,"Halogen-free, printed",30,Brown,1.2m,tubes,75
+MT-804K00021100300-1m,Meter Tube,"Halogen-free, printed",30,Brown,1m,tubes,100
+MT-804K00021300300-1.2m,Meter Tube,"Halogen-free, printed",30,Green,1.2m,tubes,75
+MT-804K00021300300-1m,Meter Tube,"Halogen-free, printed",30,Green,1m,tubes,100
+MT-804K00021400300-1.2m,Meter Tube,"Halogen-free, printed",30,Blue,1.2m,tubes,75
+MT-804K00021400300-1m,Meter Tube,"Halogen-free, printed",30,Blue,1m,tubes,100
+MT-804K00021700300-1.2m,Meter Tube,"Halogen-free, printed",30,Yellow,1.2m,tubes,75
+MT-804K00021700300-1m,Meter Tube,"Halogen-free, printed",30,Yellow,1m,tubes,100
+MT-804K00021900300-1.2m,Meter Tube,"Halogen-free, printed",30,White,1.2m,tubes,75
+MT-804K00021900300-1m,Meter Tube,"Halogen-free, printed",30,White,1m,tubes,100
+MT-804K00021720300-1.2m,Meter Tube,"Halogen-free, printed",30,Orange,1.2m,tubes,75
+MT-804K00021720300-1m,Meter Tube,"Halogen-free, printed",30,Orange,1m,tubes,100
+MT-804K00122000300-1.2m,Meter Tube,"Halogen-free, printed with KTG",30,Black,1.2m,tubes,150
+MT-804K00122000300-1m,Meter Tube,"Halogen-free, printed with KTG",30,Black,1m,tubes,200
+MT-804K00122000350-1.2m,Meter Tube,"Halogen-free, printed with KTG",35,Black,1.2m,tubes,145
+MT-804K00122000350-1m,Meter Tube,"Halogen-free, printed with KTG",35,Black,1m,tubes,200
+MT-804K00021000350-1.2m,Meter Tube,"Halogen-free, printed",35,Black,1.2m,tubes,75
+MT-804K00021000350-1m,Meter Tube,"Halogen-free, printed",35,Black,1m,tubes,94
+MT-804K00021100350-1.2m,Meter Tube,"Halogen-free, printed",35,Brown,1.2m,tubes,75
+MT-804K00021100350-1m,Meter Tube,"Halogen-free, printed",35,Brown,1m,tubes,95
+MT-804K00021400350-1.2m,Meter Tube,"Halogen-free, printed",35,Blue,1.2m,tubes,75
+MT-804K00021400350-1m,Meter Tube,"Halogen-free, printed",35,Blue,1m,tubes,95
+MT-804K00021700350-1.2m,Meter Tube,"Halogen-free, printed",35,Yellow,1.2m,tubes,75
+MT-804K00021700350-1m,Meter Tube,"Halogen-free, printed",35,Yellow,1m,tubes,100
+MT-804K00021000400-1.2m,Meter Tube,"Halogen-free, printed",40,Black,1.2m,tubes,75
+MT-804K00021000400-1m,Meter Tube,"Halogen-free, printed",40,Black,1m,tubes,95
+MT-804K00021300400-1.2m,Meter Tube,"Halogen-free, printed",40,Green,1.2m,tubes,75
+MT-804K00021300400-1m,Meter Tube,"Halogen-free, printed",40,Green,1m,tubes,100
+MT-804K00021600400-1.2m,Meter Tube,"Halogen-free, printed",40,Red,1.2m,tubes,75
+MT-804K00021600400-1m,Meter Tube,"Halogen-free, printed",40,Red,1m,tubes,95
+MT-804K00021700400-1.2m,Meter Tube,"Halogen-free, printed",40,Yellow,1.2m,tubes,75
+MT-804K00021700400-1m,Meter Tube,"Halogen-free, printed",40,Yellow,1m,tubes,95
+MT-804K00021900400-1.2m,Meter Tube,"Halogen-free, printed",40,White,1.2m,tubes,73
+MT-804K00021900400-1m,Meter Tube,"Halogen-free, printed",40,White,1m,tubes,100
+MT-804K00021720400-1.2m,Meter Tube,"Halogen-free, printed",40,Orange,1.2m,tubes,75
+MT-804K00021720400-1m,Meter Tube,"Halogen-free, printed",40,Orange,1m,tubes,100
+MT-804K20020700032-1.2m,Meter Tube,No print,3.2,Yellow,1.2m,tubes,75
+MT-804K20020700032-1m,Meter Tube,No print,3.2,Yellow,1m,tubes,100
+MT-804K20020400032-1.2m,Meter Tube,No print,3.2,Blue,1.2m,tubes,149
+MT-804K20020400032-1m,Meter Tube,No print,3.2,Blue,1m,tubes,200
+MT-804K20020720032-1.2m,Meter Tube,No print,3.2,Orange,1.2m,tubes,150
+MT-804K20020720032-1m,Meter Tube,No print,3.2,Orange,1m,tubes,200
+MT-804K20021000048-1.2m,Meter Tube,Printed,4.8,Black,1.2m,tubes,150
+MT-804K20021000048-1m,Meter Tube,Printed,4.8,Black,1m,tubes,200
+MT-804K20020400048001-1.2m,Meter Tube,No print,4.8,Blue,1.2m,tubes,148
+MT-804K20020400048001-1m,Meter Tube,No print,4.8,Blue,1m,tubes,200
+MT-804K20020720048-1.2m,Meter Tube,No print,4.8,Orange,1.2m,tubes,150
+MT-804K20020720048-1m,Meter Tube,No print,4.8,Orange,1m,tubes,200
+MT-804K20020000064011-1.2m,Meter Tube,No print,6.4,Black,1.2m,tubes,149
+MT-804K20020000064011-1m,Meter Tube,No print,6.4,Black,1m,tubes,197
+MT-804K20020600064-1.2m,Meter Tube,No print,6.4,Red,1.2m,tubes,75
+MT-804K20020600064-1m,Meter Tube,No print,6.4,Red,1m,tubes,100
+MT-804K20020400064-1.2m,Meter Tube,No print,6.4,Blue,1.2m,tubes,75
+MT-804K20020400064-1m,Meter Tube,No print,6.4,Blue,1m,tubes,100
+MT-804K20020300064001-1.2m,Meter Tube,No print,6.4,Green,1.2m,tubes,75
+MT-804K20020300064001-1m,Meter Tube,No print,6.4,Green,1m,tubes,100
+MT-804K20020720064-1.2m,Meter Tube,No print,6.4,Orange,1.2m,tubes,150
+MT-804K20020720064-1m,Meter Tube,No print,6.4,Orange,1m,tubes,200
+MT-804K20021000079-1.2m,Meter Tube,Printed,7.9,Black,1.2m,tubes,150
+MT-804K20021000079-1m,Meter Tube,Printed,7.9,Black,1m,tubes,200
+MT-804K20020000095-1.2m,Meter Tube,No print,9.5,Black,1.2m,tubes,150
+MT-804K20020000095-1m,Meter Tube,No print,9.5,Black,1m,tubes,199
+MT-804K20020700095-1.2m,Meter Tube,No print,9.5,Yellow,1.2m,tubes,75
+MT-804K20020700095-1m,Meter Tube,No print,9.5,Yellow,1m,tubes,100
+MT-804K20020720095-1.2m,Meter Tube,No print,9.5,Orange,1.2m,tubes,150
+MT-804K20020720095-1m,Meter Tube,No print,9.5,Orange,1m,tubes,200
+MT-804K20020400127-1.2m,Meter Tube,No print,12.7,Blue,1.2m,tubes,75
+MT-804K20020400127-1m,Meter Tube,No print,12.7,Blue,1m,tubes,100
+MT-804K20020300127-1.2m,Meter Tube,No print,12.7,Green,1.2m,tubes,75
+MT-804K20020300127-1m,Meter Tube,No print,12.7,Green,1m,tubes,100
