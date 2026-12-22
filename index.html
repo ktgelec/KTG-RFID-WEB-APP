@@ -1896,7 +1896,7 @@ MT-PEX-16-WHT,4x60</textarea>
         <label id="dropZone" class="drop-zone" for="file">
           <span class="drop-zone-title">Choose products.csv or drag &amp; drop here</span>
           <span class="drop-zone-sub">Columns: Unique ID, Type, Material, Size, Colour, Length, Unit, Master Qty</span>
-          <input id="file" type="file" accept=".csv,text/csv" hidden>
+          <input id="file" type="file" hidden>
         </label>
 
         <div id="catalogueBrowser" style="margin-top:12px" hidden>
@@ -2192,7 +2192,7 @@ function parseCsv(text) {
 }
 
 function readProducts(text) {
-  var rows = parseCsv(text);
+  var rows = parseCsv(String(text || "").replace(/^\uFEFF/, ""));
   if (!rows.length) return null;
   var head = rows[0].map(function (h) { return h.trim(); });
   var col = function (name) { return head.indexOf(name); };
@@ -3701,6 +3701,20 @@ renderVirtualTags();
 updateCustomBytes();
 showListStatus();
 draw();
+if (!Object.keys(products).length && typeof fetch === "function" && location.protocol !== "file:") {
+  fetch("./products.csv", { cache: "no-cache" }).then(function (r) {
+    return r.ok ? r.text() : null;
+  }).then(function (text) {
+    if (!text) return;
+    var list = readProducts(text);
+    if (!list || !Object.keys(list).length) return;
+    products = list;
+    store(PRODUCT_KEY, products);
+    showListStatus();
+    draw();
+    say("Loaded products.csv (" + Object.keys(products).length + " items).", true);
+  }).catch(function () {});
+}
 </script>
 </body>
 </html>
