@@ -1894,8 +1894,8 @@ MT-PEX-16-WHT,4x60</textarea>
         </div>
 
         <label id="dropZone" class="drop-zone" for="file">
-          <span class="drop-zone-title">Choose products.csv or drag &amp; drop here</span>
-          <span class="drop-zone-sub">Columns: Unique ID, Type, Material, Size, Colour, Length, Unit, Master Qty</span>
+          <span class="drop-zone-title">Choose products.csv or Excel file (.xlsx, .xlsm, .xls)</span>
+          <span class="drop-zone-sub">Supports CSV &amp; Excel — e.g. products.csv or KTG_Inventory_Stock_(master).xlsm</span>
           <input id="file" type="file" hidden>
         </label>
 
@@ -2004,6 +2004,7 @@ MT-PEX-16-WHT,4x60</textarea>
 
 <datalist id="ids"></datalist>
 
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script>
 "use strict";
 var BOX_KEY = "boxScannerList", PRODUCT_KEY = "boxScannerProducts", THEME_KEY = "boxScannerTheme";
@@ -3020,13 +3021,138 @@ function download(prefix, text) {
   say("Exported " + name + " (preview shown below).", true);
 }
 
-/* ---------- Catalogue File Picker & Drag-and-Drop ---------- */
+/* ---------- Catalogue File Picker & Drag-and-Drop (CSV & Excel) ---------- */
+function normNumStr(val) {
+  if (val === null || val === undefined || val === "") return "";
+  if (typeof val === "number") return Number.isInteger(val) ? String(val) : String(val);
+  return String(val).trim();
+}
+
+function readProductsFromWorkbook(wb) {
+  if (!wb || !wb.SheetNames || !wb.SheetNames.length) return null;
+  var out = {};
+  var hasStockSheets = wb.SheetNames.indexOf("Drum Stock") >= 0 || wb.SheetNames.indexOf("Meter Stock") >= 0;
+
+  if (hasStockSheets) {
+    ["Drum Stock", "Meter Stock"].forEach(function (sheetName) {
+      var ws = wb.Sheets[sheetName];
+      if (!ws) return;
+      var rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
+      var isMeter = sheetName === "Meter Stock";
+      rows.forEach(function (r) {
+        var id = String(r["Unique ID"] || "").trim();
+        if (!id) return;
+        var mat = String(r["Material / Print"] || "").trim();
+        if (!mat && !isMeter) {
+          var desc = String(r["Description (English)"] || "").toLowerCase();
+          if (desc.indexOf("inkjet-coded") >= 0) mat = "Inkjet-coded";
+        }
+        var length = "";
+        if (isMeter) {
+          var uRaw = String(r["Unit"] || "").toLowerCase();
+          if (uRaw.indexOf("1.2") >= 0 || /-1\.2m$/i.test(id)) length = "1.2m";
+          else if (uRaw.indexOf("1 m") >= 0 || uRaw.indexOf("1m") >= 0 || /-1m$/i.test(id)) length = "1m";
+          else length = String(r["Unit"] || "").trim();
+        } else {
+          length = String(r["Roll Length"] || "").trim().replace(/\s+/g, "");
+        }
+        out[id.toUpperCase()] = {
+          id: id,
+          type: String(r["Category"] || (isMeter ? "Meter Tube" : "Drum Tube")).trim(),
+          material: mat,
+          size: normNumStr(r["Size"]),
+          colour: String(r["Colour"] || "").trim(),
+          length: length,
+          unit: isMeter ? "tubes" : "rolls",
+          master: normNumStr(r["TOTAL (Stock + Display)"])
+        };
+      });
+    });
+    return Object.keys(out).length ? out : null;
+  }
+
+  for (var i = 0; i < wb.SheetNames.length; i++) {
+    var ws = wb.Sheets[wb.SheetNames[i]];
+    if (!ws) continue;
+    var aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+    if (!aoa.length) continue;
+    var head = aoa[0].map(function (h) { return String(h || "").trim(); });
+    var col = function (names) {
+      for (var k = 0; k < names.length; k++) {
+        var idx = head.indexOf(names[k]);
+        if (idx >= 0) return idx;
+      }
+      return -1;
+    };
+    var idIdx = col(["Unique ID", "SKU", "ItemCode"]);
+    var unitIdx = col(["Unit", "Category"]);
+    var qtyIdx = col(["Master Qty", "TOTAL (Stock + Display)", "Qty", "Total"]);
+    if (idIdx < 0 || unitIdx < 0 || qtyIdx < 0) continue;
+
+    var typeIdx = col(["Type", "Category"]);
+    var matIdx = col(["Material", "Material / Print"]);
+    var sizeIdx = col(["Size"]);
+    var colIdx = col(["Colour", "Color"]);
+    var lenIdx = col(["Length", "Roll Length"]);
+
+    for (var r = 1; r < aoa.length; r++) {
+      var row = aoa[r];
+      var id = String(row[idIdx] || "").trim();
+      if (!id) continue;
+      var unitVal = String(row[unitIdx] || "").trim();
+      if (/^drum\s*tube$/i.test(unitVal)) unitVal = "rolls";
+      else if (/^meter\s*tube$/i.test(unitVal)) unitVal = "tubes";
+      out[id.toUpperCase()] = {
+        id: id,
+        type: typeIdx >= 0 ? String(row[typeIdx] || "").trim() : "",
+        material: matIdx >= 0 ? String(row[matIdx] || "").trim() : "",
+        size: sizeIdx >= 0 ? normNumStr(row[sizeIdx]) : "",
+        colour: colIdx >= 0 ? String(row[colIdx] || "").trim() : "",
+        length: lenIdx >= 0 ? String(row[lenIdx] || "").trim().replace(/\s+/g, "") : "",
+        unit: unitVal,
+        master: normNumStr(row[qtyIdx])
+      };
+    }
+    if (Object.keys(out).length) return out;
+  }
+  return null;
+}
+
+function isExcelFile(file, bytes) {
+  var name = (file.name || "").toLowerCase();
+  if (/\.(xlsx|xlsm|xls|xlsb|ods)$/i.test(name)) return true;
+  if (bytes && bytes.length >= 4) {
+    if (bytes[0] === 0x50 && bytes[1] === 0x4B && bytes[2] === 0x03 && bytes[3] === 0x04) return true; // ZIP (xlsx/xlsm/ods)
+    if (bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0) return true; // OLE2 (xls)
+  }
+  return false;
+}
+
 function handleProductCsvFile(file) {
   if (!file) return;
-  file.text().then(function (text) {
-    var list = readProducts(text);
+  file.arrayBuffer().then(function (buf) {
+    var bytes = new Uint8Array(buf);
+    var list = null;
+    if (isExcelFile(file, bytes)) {
+      if (typeof XLSX === "undefined") {
+        $("file").value = "";
+        say("Excel parser could not load (check internet connection), or upload products.csv instead.", false);
+        return;
+      }
+      try {
+        var wb = XLSX.read(bytes, { type: "array" });
+        list = readProductsFromWorkbook(wb);
+      } catch (err) {
+        $("file").value = "";
+        say("Could not read Excel file: " + err.message, false);
+        return;
+      }
+    } else {
+      var text = new TextDecoder("utf-8").decode(bytes);
+      list = readProducts(text);
+    }
     $("file").value = "";
-    if (!list) { say("That file is not a product list. Choose products.csv.", false); return; }
+    if (!list) { say("That file is not a valid product list. Choose products.csv or an Excel inventory file.", false); return; }
     products = list;
     store(PRODUCT_KEY, products);
     showListStatus();
