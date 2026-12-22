@@ -2719,6 +2719,69 @@ function boxCard(box, index) {
   var writeBtn = el("button", "Write to sticker", "write-btn");
   writeBtn.type = "button";
 
+  /* Box Name / Location Editor */
+  var renameBoxEl = el("div", undefined, "composer-box");
+  renameBoxEl.style.marginTop = "0";
+  renameBoxEl.style.marginBottom = "10px";
+  var renameRow = el("div", undefined, "composer-row");
+  var renameInput = el("input", undefined, "composer-id mono");
+  renameInput.value = box.name;
+  renameInput.placeholder = "Box code / location (e.g. RM01-R02-L03-S04)";
+  renameInput.setAttribute("aria-label", "Box name or location for " + box.name);
+
+  var renameBtn = el("button", "Rename", "btn-secondary composer-add-btn");
+  renameBtn.type = "button";
+
+  var renameHint = el("div", describeBoxLocation(box.name) ? "✓ " + describeBoxLocation(box.name) : "Edit box name or rack location (RM01-R02-L03-S04), then Write to sticker.", "composer-preview");
+
+  var updateRenameHint = function () {
+    var cand = renameInput.value.trim().replace(/^BOX[:\s]+/i, "").replace(/\s+/g, "-");
+    var desc = describeBoxLocation(cand);
+    if (!cand) {
+      renameHint.className = "composer-preview invalid";
+      renameHint.textContent = "Box name cannot be empty.";
+    } else if (desc) {
+      renameHint.className = "composer-preview matched";
+      renameHint.textContent = "✓ " + cand.toUpperCase() + " → " + desc;
+    } else {
+      renameHint.className = "composer-preview";
+      renameHint.textContent = "Tag line 1 will be: BOX " + cand;
+    }
+  };
+
+  var applyRename = function (silent) {
+    var nextName = renameInput.value.trim().replace(/^BOX[:\s]+/i, "").replace(/\s+/g, "-");
+    if (!nextName) {
+      if (!silent) say("Box name cannot be empty.", false);
+      return false;
+    }
+    if (nextName === box.name) return true;
+    var dup = boxes.some(function (b, i) { return i !== index && b.name.toUpperCase() === nextName.toUpperCase(); });
+    if (dup) {
+      say("Another box is already named " + nextName + ".", false);
+      return false;
+    }
+    delete expandedBoxes[key];
+    box.name = nextName;
+    expandedBoxes[nextName.toUpperCase()] = true;
+    save();
+    if (!silent) {
+      draw();
+      say("Renamed box to " + nextName + ". Tap 'Write to sticker' to update the tag.", true);
+    }
+    return true;
+  };
+
+  renameInput.oninput = updateRenameHint;
+  renameBtn.onclick = function () { applyRename(false); };
+  renameInput.onkeydown = function (e) { if (e.key === "Enter") applyRename(false); };
+
+  renameRow.appendChild(renameInput);
+  renameRow.appendChild(renameBtn);
+  renameBoxEl.appendChild(renameRow);
+  renameBoxEl.appendChild(renameHint);
+  body.appendChild(renameBoxEl);
+
   var refreshBoxMeta = function () {
     var size = byteLen(stickerText(box));
     var pct = Math.min(100, Math.round((size / TAG_LIMIT) * 100));
@@ -2834,7 +2897,11 @@ function boxCard(box, index) {
 
   /* Box Footer Actions */
   var footer = el("div", undefined, "box-footer");
-  writeBtn.onclick = function () { writeSticker(box); };
+  writeBtn.onclick = function () {
+    if (!applyRename(true)) return;
+    draw();
+    writeSticker(box);
+  };
   footer.appendChild(writeBtn);
 
   var removeBtn = el("button", "Remove box", "grey remove-box-btn");
