@@ -797,6 +797,52 @@
     box-shadow: var(--shadow-sm);
   }
 
+  .add-box-card {
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .add-box-toggle {
+    width: 100%;
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    border: 0;
+    border-radius: 0;
+    padding: 11px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .add-box-toggle:hover:not(:disabled) {
+    background: var(--bg-subtle);
+  }
+
+  .add-box-toggle-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .add-box-card.expanded .box-chevron {
+    transform: rotate(90deg);
+  }
+
+  .add-box-body {
+    display: none;
+    padding: 12px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .add-box-card.expanded .add-box-body {
+    display: block;
+  }
+
   .quick-add-row {
     display: flex;
     gap: 8px;
@@ -1056,28 +1102,19 @@
   .qty-controls {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 8px;
     margin-top: 8px;
   }
 
-  .step-btn {
-    flex: 1 1 0;
-    min-width: 40px;
-    min-height: 40px;
-    padding: 6px 2px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-
   .qty-input {
-    width: 82px !important;
-    flex: 0 0 82px;
+    width: 100% !important;
+    flex: 1 1 auto;
+    min-width: 0;
     min-height: 40px !important;
     text-align: center;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    padding: 6px 6px !important;
+    padding: 6px 10px !important;
   }
 
   .item-del-btn {
@@ -1406,10 +1443,6 @@
     .tab-btn {
       font-size: 0.77rem;
       padding: 6px 4px;
-    }
-    .qty-input {
-      width: 68px !important;
-      flex: 0 0 68px;
     }
   }
 
@@ -1823,34 +1856,43 @@ MT-PEX-16-WHT,4x60</textarea>
   <main>
     <!-- TAB 1: BOXES -->
     <section id="panelBoxes" role="tabpanel" aria-labelledby="tabBtnBoxes">
-      <div class="section-card">
-        <div style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);margin-bottom:6px">
-          Standardized Box Code: <span class="mono" style="color:var(--brand)">RM&lt;Room&gt;-S&lt;Shelf&gt;-L&lt;Level&gt;-B&lt;Box&gt;</span>
+      <div id="addBoxCard" class="section-card add-box-card">
+        <button type="button" id="addBoxToggle" class="add-box-toggle" aria-expanded="false" aria-controls="addBoxBody">
+          <span class="add-box-toggle-left">
+            <span class="box-chevron">▸</span>
+            <span>+ Add new box</span>
+          </span>
+          <span style="font-size:0.75rem;font-weight:500;color:var(--text-muted)">Tap to expand</span>
+        </button>
+        <div id="addBoxBody" class="add-box-body">
+          <div style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);margin-bottom:6px">
+            Standardized Box Code: <span class="mono" style="color:var(--brand)">RM&lt;Room&gt;-S&lt;Shelf&gt;-L&lt;Level&gt;-B&lt;Box&gt;</span>
+          </div>
+          <div class="loc-grid">
+            <div class="loc-field">
+              <label for="locRoom">Room</label>
+              <input id="locRoom" type="text" class="mono" placeholder="01" maxlength="6" aria-label="Room">
+            </div>
+            <div class="loc-field">
+              <label for="locShelf">Shelf</label>
+              <input id="locShelf" type="text" class="mono" placeholder="02" maxlength="6" aria-label="Shelf (00 if not on shelf)">
+            </div>
+            <div class="loc-field">
+              <label for="locLevel">Level</label>
+              <input id="locLevel" type="text" class="mono" placeholder="03" maxlength="6" aria-label="Level on shelf (00 if no level)">
+            </div>
+            <div class="loc-field">
+              <label for="locBox">Box</label>
+              <input id="locBox" type="text" class="mono" placeholder="B1" maxlength="6" aria-label="Box name (e.g. B1, B2, B3)">
+            </div>
+          </div>
+          <div class="quick-add-row">
+            <input id="newBox" type="text" class="mono" placeholder="e.g. RM01-S02-L03-B1" aria-label="New box code">
+            <button type="button" id="quickQrBtn" class="btn-secondary" title="Scan QR code to fill box number">QR</button>
+            <button type="button" id="addBox">+ Add box</button>
+          </div>
+          <div id="locPreview" class="loc-preview">Fill Room, Shelf, Level (and optional Box B1, B2, B3) — e.g. <span class="mono">RM01-S02-L03-B1</span>. Use <span class="mono">S00</span> if in room but not on a shelf, or <span class="mono">S00</span> &amp; <span class="mono">L00</span> for a loose box in the room.</div>
         </div>
-        <div class="loc-grid">
-          <div class="loc-field">
-            <label for="locRoom">Room</label>
-            <input id="locRoom" type="text" class="mono" placeholder="01" maxlength="6" aria-label="Room">
-          </div>
-          <div class="loc-field">
-            <label for="locShelf">Shelf</label>
-            <input id="locShelf" type="text" class="mono" placeholder="02" maxlength="6" aria-label="Shelf (00 if not on shelf)">
-          </div>
-          <div class="loc-field">
-            <label for="locLevel">Level</label>
-            <input id="locLevel" type="text" class="mono" placeholder="03" maxlength="6" aria-label="Level on shelf (00 if no level)">
-          </div>
-          <div class="loc-field">
-            <label for="locBox">Box</label>
-            <input id="locBox" type="text" class="mono" placeholder="B1" maxlength="6" aria-label="Box name (e.g. B1, B2, B3)">
-          </div>
-        </div>
-        <div class="quick-add-row">
-          <input id="newBox" type="text" class="mono" placeholder="e.g. RM01-S02-L03-B1" aria-label="New box code">
-          <button type="button" id="quickQrBtn" class="btn-secondary" title="Scan QR code to fill box number">QR</button>
-          <button type="button" id="addBox">+ Add box</button>
-        </div>
-        <div id="locPreview" class="loc-preview">Fill Room, Shelf, Level (and optional Box B1, B2, B3) — e.g. <span class="mono">RM01-S02-L03-B1</span>. Use <span class="mono">S00</span> if in room but not on a shelf, or <span class="mono">S00</span> &amp; <span class="mono">L00</span> for a loose box in the room.</div>
       </div>
 
       <div id="boxToolbar" class="filter-toolbar" hidden>
@@ -2643,17 +2685,7 @@ function itemRow(box, it, index, onQtyChange) {
   };
   input.oninput = function () { set(input.value); };
 
-  var step = function (n) {
-    var b = el("button", (n > 0 ? "+" : "−") + Math.abs(n), "grey step-btn");
-    b.type = "button";
-    b.onclick = function () { set((Number(it.qty) || 0) + n); input.value = it.qty; };
-    return b;
-  };
-  controls.appendChild(step(-5));
-  controls.appendChild(step(-1));
   controls.appendChild(input);
-  controls.appendChild(step(1));
-  controls.appendChild(step(5));
 
   var remove = el("button", "✕", "grey item-del-btn");
   remove.type = "button";
@@ -3341,6 +3373,14 @@ $("newBox").oninput = function () {
 };
 
 /* ---------- Buttons ---------- */
+$("addBoxToggle").onclick = function () {
+  var card = $("addBoxCard");
+  var isOpen = card.classList.toggle("expanded");
+  $("addBoxToggle").setAttribute("aria-expanded", isOpen ? "true" : "false");
+  var hint = $("addBoxToggle").querySelector("span:last-child");
+  if (hint) hint.textContent = isOpen ? "Tap to collapse" : "Tap to expand";
+};
+
 $("addBox").onclick = function () {
   var raw = $("newBox").value.trim().replace(/^BOX[:\s]+/i, "");
   var built = formatBoxLocation($("locRoom").value, $("locShelf").value, $("locLevel").value, $("locBox").value);
