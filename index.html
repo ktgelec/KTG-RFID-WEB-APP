@@ -2731,6 +2731,28 @@ function boxCard(box, index) {
   var renameBoxEl = el("div", undefined, "composer-box");
   renameBoxEl.style.marginTop = "0";
   renameBoxEl.style.marginBottom = "10px";
+
+  var renameGrid = el("div", undefined, "loc-grid");
+  var parsedInit = parseBoxLocation(box.name);
+  var makeLocField = function (labelText, placeholder, initVal, ariaLabel) {
+    var wrap = el("div", undefined, "loc-field");
+    var lbl = el("label", labelText);
+    var inp = el("input", undefined, "mono");
+    inp.type = "text";
+    inp.placeholder = placeholder;
+    inp.maxLength = 6;
+    inp.value = initVal || "";
+    inp.setAttribute("aria-label", ariaLabel + " for " + box.name);
+    wrap.appendChild(lbl);
+    wrap.appendChild(inp);
+    renameGrid.appendChild(wrap);
+    return inp;
+  };
+  var rRoom = makeLocField("Room", "01", parsedInit ? parsedInit.room : "", "Room");
+  var rShelf = makeLocField("Shelf", "02", parsedInit ? parsedInit.shelf : "", "Shelf (00 if not on shelf)");
+  var rLevel = makeLocField("Level", "03", parsedInit ? parsedInit.level : "", "Level on shelf (00 if no level)");
+  var rBox = makeLocField("Box", "B1", parsedInit && parsedInit.box ? "B" + parsedInit.box : "", "Box name (e.g. B1, B2, B3)");
+
   var renameRow = el("div", undefined, "composer-row");
   var renameInput = el("input", undefined, "composer-id mono");
   renameInput.value = box.name;
@@ -2740,7 +2762,7 @@ function boxCard(box, index) {
   var renameBtn = el("button", "Rename", "btn-secondary composer-add-btn");
   renameBtn.type = "button";
 
-  var renameHint = el("div", describeBoxLocation(box.name) ? "✓ " + describeBoxLocation(box.name) : "Edit box name or location (RM01-S02-L03-B1), then Write to sticker.", "composer-preview");
+  var renameHint = el("div", describeBoxLocation(box.name) ? "✓ " + describeBoxLocation(box.name) : "Fill Room, Shelf, Level, Box above or edit code (RM01-S02-L03-B1), then Rename.", "composer-preview");
 
   var updateRenameHint = function () {
     var cand = renameInput.value.trim().replace(/^BOX[:\s]+/i, "").replace(/\s+/g, "-");
@@ -2755,6 +2777,12 @@ function boxCard(box, index) {
       renameHint.className = "composer-preview";
       renameHint.textContent = "Tag line 1 will be: BOX " + cand;
     }
+  };
+
+  var syncRenameFromGrid = function () {
+    var code = formatBoxLocation(rRoom.value, rShelf.value, rLevel.value, rBox.value);
+    if (code) renameInput.value = code;
+    updateRenameHint();
   };
 
   var applyRename = function (silent) {
@@ -2780,12 +2808,27 @@ function boxCard(box, index) {
     return true;
   };
 
-  renameInput.oninput = updateRenameHint;
+  [rRoom, rShelf, rLevel, rBox].forEach(function (inp) {
+    inp.oninput = syncRenameFromGrid;
+    inp.onkeydown = function (e) { if (e.key === "Enter") applyRename(false); };
+  });
+
+  renameInput.oninput = function () {
+    var loc = parseBoxLocation(renameInput.value.trim().replace(/^BOX[:\s]+/i, ""));
+    if (loc) {
+      rRoom.value = loc.room;
+      rShelf.value = loc.shelf;
+      rLevel.value = loc.level;
+      rBox.value = loc.box ? "B" + loc.box : "";
+    }
+    updateRenameHint();
+  };
   renameBtn.onclick = function () { applyRename(false); };
   renameInput.onkeydown = function (e) { if (e.key === "Enter") applyRename(false); };
 
   renameRow.appendChild(renameInput);
   renameRow.appendChild(renameBtn);
+  renameBoxEl.appendChild(renameGrid);
   renameBoxEl.appendChild(renameRow);
   renameBoxEl.appendChild(renameHint);
   body.appendChild(renameBoxEl);
