@@ -1825,7 +1825,7 @@ MT-PEX-16-WHT,4x60</textarea>
     <section id="panelBoxes" role="tabpanel" aria-labelledby="tabBtnBoxes">
       <div class="section-card">
         <div style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);margin-bottom:6px">
-          Standardized Box Code: <span class="mono" style="color:var(--brand)">RM&lt;Room&gt;-R&lt;Rack&gt;-L&lt;Level&gt;-S&lt;Section&gt;</span>
+          Standardized Box Code: <span class="mono" style="color:var(--brand)">RM&lt;Room&gt;-S&lt;Shelf&gt;-L&lt;Level&gt;-B&lt;Box&gt;</span>
         </div>
         <div class="loc-grid">
           <div class="loc-field">
@@ -1833,24 +1833,24 @@ MT-PEX-16-WHT,4x60</textarea>
             <input id="locRoom" type="text" class="mono" placeholder="01" maxlength="6" aria-label="Room">
           </div>
           <div class="loc-field">
-            <label for="locRack">Rack</label>
-            <input id="locRack" type="text" class="mono" placeholder="02" maxlength="6" aria-label="Rack">
+            <label for="locShelf">Shelf</label>
+            <input id="locShelf" type="text" class="mono" placeholder="02" maxlength="6" aria-label="Shelf (00 if not on shelf)">
           </div>
           <div class="loc-field">
             <label for="locLevel">Level</label>
-            <input id="locLevel" type="text" class="mono" placeholder="03" maxlength="6" aria-label="Level on rack">
+            <input id="locLevel" type="text" class="mono" placeholder="03" maxlength="6" aria-label="Level on shelf (00 if no level)">
           </div>
           <div class="loc-field">
-            <label for="locSection">Section</label>
-            <input id="locSection" type="text" class="mono" placeholder="04" maxlength="6" aria-label="Section on rack">
+            <label for="locBox">Box</label>
+            <input id="locBox" type="text" class="mono" placeholder="B1" maxlength="6" aria-label="Box name (e.g. B1, B2, B3)">
           </div>
         </div>
         <div class="quick-add-row">
-          <input id="newBox" type="text" class="mono" placeholder="e.g. RM01-R02-L03-S04" aria-label="New box code">
+          <input id="newBox" type="text" class="mono" placeholder="e.g. RM01-S02-L03-B1" aria-label="New box code">
           <button type="button" id="quickQrBtn" class="btn-secondary" title="Scan QR code to fill box number">QR</button>
           <button type="button" id="addBox">+ Add box</button>
         </div>
-        <div id="locPreview" class="loc-preview">Fill Room, Rack, Level, and Section above — e.g. <span class="mono">RM01-R02-L03-S04</span> (Room 01 · Rack 02 · Level 03 · Section 04).</div>
+        <div id="locPreview" class="loc-preview">Fill Room, Shelf, Level (and optional Box B1, B2, B3) — e.g. <span class="mono">RM01-S02-L03-B1</span>. Use <span class="mono">S00</span> if in room but not on a shelf, or <span class="mono">S00</span> &amp; <span class="mono">L00</span> for a loose box in the room.</div>
       </div>
 
       <div id="boxToolbar" class="filter-toolbar" hidden>
@@ -1987,15 +1987,15 @@ MT-PEX-16-WHT,4x60</textarea>
       <div class="qr-sim-section">
         <div style="font-size:0.78rem;font-weight:700;color:var(--text-secondary);margin-bottom:5px">Test or type a QR code payload</div>
         <div class="quick-add-row">
-          <input id="qrManualInput" type="text" class="mono" placeholder="e.g. RM01-R02-L03-S04" aria-label="Manual QR code text">
+          <input id="qrManualInput" type="text" class="mono" placeholder="e.g. RM01-S02-L03-B1" aria-label="Manual QR code text">
           <button type="button" id="qrManualSubmitBtn" class="btn-secondary btn-sm">Use QR</button>
         </div>
-        <small class="helper-caption">Standard format: <code>RM&lt;Room&gt;-R&lt;Rack&gt;-L&lt;Level&gt;-S&lt;Section&gt;</code>. Also reads JSON, URLs, or multi-line sticker QR data.</small>
+        <small class="helper-caption">Standard format: <code>RM&lt;Room&gt;-S&lt;Shelf&gt;-L&lt;Level&gt;[-B&lt;Box&gt;]</code> (use <code>S00</code> / <code>L00</code> for off-shelf). Also reads JSON, URLs, or multi-line sticker QR data.</small>
         <div class="qr-sample-chips">
-          <button type="button" class="sku-chip-btn mono" data-sample-qr="BOX RM01-R01-L01-S01">QR: RM01-R01-L01-S01</button>
-          <button type="button" class="sku-chip-btn mono" data-sample-qr="BOX RM01-R01-L02-S04">QR: RM01-R01-L02-S04</button>
-          <button type="button" class="sku-chip-btn mono" data-sample-qr="BOX RM02-R03-L01-S05">QR: RM02-R03-L01-S05</button>
-          <button type="button" class="sku-chip-btn mono" data-sample-qr="BOX RM03-R02-L04-S02">QR: RM03-R02-L04-S02 (new)</button>
+          <button type="button" class="sku-chip-btn mono" data-sample-qr="BOX RM01-S01-L01-B1">QR: RM01-S01-L01-B1</button>
+          <button type="button" class="sku-chip-btn mono" data-sample-qr="BOX RM01-S01-L02-B2">QR: RM01-S01-L02-B2</button>
+          <button type="button" class="sku-chip-btn mono" data-sample-qr="BOX RM01-S00-L00-B3">QR: RM01-S00-L00-B3</button>
+          <button type="button" class="sku-chip-btn mono" data-sample-qr="BOX RM02-S03-L04-B1">QR: RM02-S03-L04-B1 (new)</button>
         </div>
       </div>
     </div>
@@ -2300,29 +2300,37 @@ function stickerText(box) {
   return ["BOX " + box.name].concat(box.items.map(function (it) { return it.id + "," + it.qty; })).join("\n");
 }
 
-/* ---------- Standardized Box Location Code: RM<Room>-R<Rack>-L<Level>-S<Section> ---------- */
+/* ---------- Standardized Box Location Code: RM<Room>-S<Shelf>-L<Level>[-B<Box>] ---------- */
 function padLocPart(val) {
   var s = String(val || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (!s) return "";
   return /^\d$/.test(s) ? "0" + s : s;
 }
 
-function formatBoxLocation(room, rack, level, section) {
-  var rm = padLocPart(room), r = padLocPart(rack), l = padLocPart(level), s = padLocPart(section);
-  if (!rm || !r || !l || !s) return "";
-  return "RM" + rm + "-R" + r + "-L" + l + "-S" + s;
+function cleanBoxPart(val) {
+  var s = String(val || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!s) return "";
+  return s.replace(/^B(?=\d)/, "");
+}
+
+function formatBoxLocation(room, shelf, level, box) {
+  var rm = padLocPart(room), s = padLocPart(shelf), l = padLocPart(level), b = cleanBoxPart(box);
+  if (!rm || !s || !l) return "";
+  return "RM" + rm + "-S" + s + "-L" + l + (b ? "-B" + b : "");
 }
 
 function parseBoxLocation(code) {
-  var m = String(code || "").trim().toUpperCase().match(/^RM([A-Z0-9]+)-R([A-Z0-9]+)-L([A-Z0-9]+)-S([A-Z0-9]+)$/);
+  var m = String(code || "").trim().toUpperCase().match(/^RM([A-Z0-9]+)-S([A-Z0-9]+)-L([A-Z0-9]+)(?:-B([A-Z0-9]+))?$/);
   if (!m) return null;
-  return { room: m[1], rack: m[2], level: m[3], section: m[4] };
+  return { room: m[1], shelf: m[2], level: m[3], box: m[4] || "" };
 }
 
 function describeBoxLocation(code) {
   var loc = parseBoxLocation(code);
   if (!loc) return "";
-  return "Room " + loc.room + " · Rack " + loc.rack + " · Level " + loc.level + " · Section " + loc.section;
+  var shelfDesc = loc.shelf === "00" ? "Not on shelf (S00)" : "Shelf " + loc.shelf;
+  var levelDesc = loc.level === "00" ? "No level (L00)" : "Level " + loc.level;
+  return "Room " + loc.room + " · " + shelfDesc + " · " + levelDesc + (loc.box ? " · Box B" + loc.box : "");
 }
 
 function findBox(name) {
@@ -2726,13 +2734,13 @@ function boxCard(box, index) {
   var renameRow = el("div", undefined, "composer-row");
   var renameInput = el("input", undefined, "composer-id mono");
   renameInput.value = box.name;
-  renameInput.placeholder = "Box code / location (e.g. RM01-R02-L03-S04)";
+  renameInput.placeholder = "Box code / location (e.g. RM01-S02-L03-B1)";
   renameInput.setAttribute("aria-label", "Box name or location for " + box.name);
 
   var renameBtn = el("button", "Rename", "btn-secondary composer-add-btn");
   renameBtn.type = "button";
 
-  var renameHint = el("div", describeBoxLocation(box.name) ? "✓ " + describeBoxLocation(box.name) : "Edit box name or rack location (RM01-R02-L03-S04), then Write to sticker.", "composer-preview");
+  var renameHint = el("div", describeBoxLocation(box.name) ? "✓ " + describeBoxLocation(box.name) : "Edit box name or location (RM01-S02-L03-B1), then Write to sticker.", "composer-preview");
 
   var updateRenameHint = function () {
     var cand = renameInput.value.trim().replace(/^BOX[:\s]+/i, "").replace(/\s+/g, "-");
@@ -3032,11 +3040,11 @@ function totalsCsv() {
 }
 
 function boxesCsv() {
-  var rows = [["Box", "Room", "Rack", "Level", "Section", "Unique ID", "Type", "Material", "Size", "Colour", "Length", "Unit", "Quantity", "Scanned at"]];
+  var rows = [["Box", "Room", "Shelf", "Level", "Box ID", "Unique ID", "Type", "Material", "Size", "Colour", "Length", "Unit", "Quantity", "Scanned at"]];
   boxes.slice().reverse().forEach(function (b) {
-    var loc = parseBoxLocation(b.name) || { room: "", rack: "", level: "", section: "" };
+    var loc = parseBoxLocation(b.name) || { room: "", shelf: "", level: "", box: "" };
     b.items.forEach(function (it) {
-      rows.push([b.name, loc.room, loc.rack, loc.level, loc.section, it.id].concat(details(it.id), [unitOf(it.id), it.qty, b.time]));
+      rows.push([b.name, loc.room, loc.shelf, loc.level, loc.box ? "B" + loc.box : "", it.id].concat(details(it.id), [unitOf(it.id), it.qty, b.time]));
     });
   });
   return csv(rows);
@@ -3254,7 +3262,7 @@ function syncLocPreview() {
   var pv = $("locPreview");
   if (!val) {
     pv.className = "loc-preview";
-    pv.textContent = "Fill Room, Rack, Level, and Section above — e.g. RM01-R02-L03-S04 (Room 01 · Rack 02 · Level 03 · Section 04).";
+    pv.textContent = "Fill Room, Shelf, Level (and optional Box B1, B2, B3) — e.g. RM01-S02-L03-B1. Use S00 if not on a shelf, or S00 & L00 for a loose box in the room.";
     return;
   }
   var desc = describeBoxLocation(val);
@@ -3263,17 +3271,17 @@ function syncLocPreview() {
     pv.textContent = "✓ " + val + " → " + desc;
   } else {
     pv.className = "loc-preview invalid";
-    pv.textContent = "Non-standard format. Recommended: RM<Room>-R<Rack>-L<Level>-S<Section> (e.g. RM01-R02-L03-S04).";
+    pv.textContent = "Non-standard format. Recommended: RM<Room>-S<Shelf>-L<Level>[-B<Box>] (e.g. RM01-S02-L03-B1, or RM01-S00-L00-B1 off-shelf).";
   }
 }
 
 function updateCodeFromLocFields() {
-  var code = formatBoxLocation($("locRoom").value, $("locRack").value, $("locLevel").value, $("locSection").value);
+  var code = formatBoxLocation($("locRoom").value, $("locShelf").value, $("locLevel").value, $("locBox").value);
   if (code) $("newBox").value = code;
   syncLocPreview();
 }
 
-["locRoom", "locRack", "locLevel", "locSection"].forEach(function (fid) {
+["locRoom", "locShelf", "locLevel", "locBox"].forEach(function (fid) {
   $(fid).oninput = updateCodeFromLocFields;
   $(fid).onkeydown = function (e) { if (e.key === "Enter") $("addBox").click(); };
 });
@@ -3282,9 +3290,9 @@ $("newBox").oninput = function () {
   var loc = parseBoxLocation($("newBox").value.trim().replace(/^BOX[:\s]+/i, ""));
   if (loc) {
     $("locRoom").value = loc.room;
-    $("locRack").value = loc.rack;
+    $("locShelf").value = loc.shelf;
     $("locLevel").value = loc.level;
-    $("locSection").value = loc.section;
+    $("locBox").value = loc.box ? "B" + loc.box : "";
   }
   syncLocPreview();
 };
@@ -3292,14 +3300,14 @@ $("newBox").oninput = function () {
 /* ---------- Buttons ---------- */
 $("addBox").onclick = function () {
   var raw = $("newBox").value.trim().replace(/^BOX[:\s]+/i, "");
-  var built = formatBoxLocation($("locRoom").value, $("locRack").value, $("locLevel").value, $("locSection").value);
+  var built = formatBoxLocation($("locRoom").value, $("locShelf").value, $("locLevel").value, $("locBox").value);
   var name = (raw || built).toUpperCase();
-  if (!name) { say("Fill Room, Rack, Level, and Section (or type a box code) first.", false); return; }
+  if (!name) { say("Fill Room, Shelf, and Level (or type a box code like B1) first.", false); return; }
   if (findBox(name)) { say(name + " is already in the count.", false); return; }
   expandedBoxes[name.toUpperCase()] = true;
   boxes.unshift({ name: name, time: new Date().toLocaleString(), items: [] });
   $("newBox").value = "";
-  $("locSection").value = "";
+  $("locBox").value = "";
   syncLocPreview();
   save();
   draw();
@@ -3389,16 +3397,16 @@ var SAMPLE_PRODUCTS_CSV = [
 function defaultVirtualTags() {
   return [
     {
-      label: "Sticker A · RM01-R01-L01-S01",
-      text: "BOX RM01-R01-L01-S01\nDR-PVC-16-BLK,150\nDR-XLPE-25-RED,80\nMT-HDPE-20-BLU,6x25"
+      label: "Sticker A · RM01-S01-L01-B1",
+      text: "BOX RM01-S01-L01-B1\nDR-PVC-16-BLK,150\nDR-XLPE-25-RED,80\nMT-HDPE-20-BLU,6x25"
     },
     {
-      label: "Sticker B · RM01-R01-L02-S04",
-      text: "BOX RM01-R01-L02-S04\nDR-PVC-16-BLK,50\nMT-PVC-32-GRY,"
+      label: "Sticker B · RM01-S01-L02-B2",
+      text: "BOX RM01-S01-L02-B2\nDR-PVC-16-BLK,50\nMT-PVC-32-GRY,"
     },
     {
-      label: "Sticker C · RM02-R03-L01-S05",
-      text: "BOX RM02-R03-L01-S05\nDR-LSZH-20-WHT,60\nXX-OLD-99,15"
+      label: "Sticker C · RM01-S00-L00-B3",
+      text: "BOX RM01-S00-L00-B3\nDR-LSZH-20-WHT,60\nXX-OLD-99,15"
     },
     {
       label: "Sticker D · Empty Tag",
