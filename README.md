@@ -102,6 +102,8 @@ It has three steps, shown as tabs at the bottom.
 2. **Check:** Compares what you counted with the expected quantity (`Master Qty`) for every item: *Still to find*, *Extra*, *Matches* or *Needs a look*. Numbers settle once every box is in.
 3. **Finish:** Send the count, or save the item totals and the box list as CSV files.
 
+To start over, press **Clear all boxes** under the box list or on the **Finish** tab. It asks first, and you can undo it straight away.
+
 **Colours:** blue = do this next, green = done or matches, amber = please check, red = failed or removes something.
 
 **Practice:** Choose **Menu → Practice without stickers** to try everything in any browser. Practice boxes are never saved and never mix with the real count.

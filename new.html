@@ -285,6 +285,7 @@
     </div>
     <div id="searchWrap" hidden><label for="boxSearch">Find a box or item</label><input id="boxSearch" type="search" autocomplete="off"></div>
     <div id="boxes" class="stack"></div>
+    <button type="button" id="clearAll" class="plain red" hidden>Clear all boxes</button>
   </section>
 
   <section id="panelCheck" class="stack" role="tabpanel" aria-labelledby="tabCheck" hidden></section>
@@ -313,7 +314,7 @@
         <div id="browse" class="browse"></div>
       </details>
     </div>
-    <button type="button" id="clear" class="plain red">Start a new count</button>
+    <button type="button" id="clear" class="plain red">Clear all boxes</button>
   </section>
 </main>
 
@@ -385,10 +386,10 @@
 </div></dialog>
 
 <dialog id="clearDialog" aria-labelledby="clearTitle"><div class="stack">
-  <h2 id="clearTitle">Start a new count?</h2>
+  <h2 id="clearTitle">Clear all boxes?</h2>
   <p id="clearText"></p>
   <button type="button" id="clearSave" class="main">Save a copy first</button>
-  <button type="button" id="clearYes" class="main danger">Start new count</button>
+  <button type="button" id="clearYes" class="main danger">Clear all boxes</button>
   <button type="button" class="plain" data-close>Keep counting</button>
 </div></dialog>
 
@@ -1013,7 +1014,7 @@ function draw() {
 /* Everything that depends on the numbers but must not rebuild the field being typed in. */
 function refreshTotals() {
   var bad = boxes.filter(needsCheck);
-  $("boxSum").hidden = !boxes.length;
+  $("boxSum").hidden = $("clearAll").hidden = !boxes.length;
   $("boxSumText").textContent = plural(boxes.length, "box").replace("boxs", "boxes") + " counted";
   $("fixBtn").hidden = !bad.length;
   $("fixBtn").textContent = bad.length + " to check";
@@ -1612,8 +1613,8 @@ $("share").onclick = function () {
     .then(function () { say("good", "Count sent"); })
     .catch(function (error) { if (error.name !== "AbortError") say("bad", "Couldn’t send it", "Use the Save buttons instead."); });
 };
-$("clear").onclick = function () {
-  $("clearText").textContent = "This removes " + plural(boxes.length, "box").replace("boxs", "boxes") + " from this " + (practice ? "practice count" : "phone") + ". Stickers don’t change.";
+$("clear").onclick = $("clearAll").onclick = function () {
+  $("clearText").textContent = "This removes " + plural(boxes.length, "box").replace("boxs", "boxes") + " from this " + (practice ? "practice count" : "phone") + ", with all their items and numbers. Stickers and your product list stay as they are.";
   openDialog("clearDialog");
 };
 $("clearSave").onclick = function () { $("clearDialog").close(); saveFile(1); };
@@ -1622,7 +1623,7 @@ $("clearYes").onclick = function () {
   $("clearDialog").close();
   boxes = []; openBox = addingTo = moreFor = null;
   save(); draw(); showTab("Count");
-  say("info", "New count started", "", { label: "Undo", run: function () { boxes = boxes.concat(old.filter(function (b) { return !findBox(b.name); })); save(); draw(); } });
+  say("info", "All boxes cleared", "You can start a new count.", { label: "Undo", run: function () { boxes = boxes.concat(old.filter(function (b) { return !findBox(b.name); })); save(); draw(); } });
 };
 
 /* ---------- Product list ---------- */
