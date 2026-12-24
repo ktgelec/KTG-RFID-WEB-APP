@@ -8,7 +8,8 @@ A browser-based warehouse stocktake and NFC (NTAG216) box-tagging app for KTG El
 
 ```text
 KTG-RFID-WEB-APP/
-├── index.html                  # Main standalone web app (Web NFC, QR scanner, practice mode, reconciliation, CSV export)
+├── index.html                  # Previous version of the app (main address, unchanged)
+├── new.html                    # Redesigned app: Count, Check, Finish
 ├── index.original.html         # Original reference version of the app
 ├── products.csv                # Master product catalogue (419 SKUs: 153 Drum Tubes + 266 Meter Tubes)
 ├── boxes/                      # Ready-to-copy NFC tag payload files (one .txt file per box)
@@ -82,13 +83,20 @@ The app supports both structured rack-location codes and custom box labels:
 
 ### 4. Writing Pre-Built Box Files (`boxes/`) to NFC Tags
 1. Open the matching `.txt` file in `boxes/` (e.g. `boxes/BOX-01.txt`).
-2. Copy its exact text content and write it as an NDEF Text record onto the box's NTAG216 sticker (using an NFC writer app or the **Save to sticker** button inside `index.html`).
+2. Copy its exact text content and write it as an NDEF Text record onto the box's NTAG216 sticker (using an NFC writer app or the **Save to sticker** button inside `new.html`).
 3. Once written, tapping the sticker in `index.html` immediately loads the box and all its items.
 
 ---
 
-### 5. Scanning, Editing & Reconciliation Workflow (`index.html`)
-The app has three steps, shown as tabs at the bottom.
+### 5. Scanning, Editing & Reconciliation Workflow (`new.html`)
+There are two versions, and both work:
+
+- **Previous version:** `https://ktgelec.github.io/KTG-RFID-WEB-APP/`
+- **Redesigned version:** `https://ktgelec.github.io/KTG-RFID-WEB-APP/new.html`
+
+On the same phone they share the same saved count and product list, so use one at a time. The steps below describe the redesigned version.
+
+It has three steps, shown as tabs at the bottom.
 
 1. **Count:** Open the app in Chrome on Android, press **Start scanning**, and hold the phone against each box sticker. You can also **Scan QR code** or **Add by hand**. The newest box opens so you can check its numbers; quantities accept `125` or `5x25`. After a change, press **Save to sticker** so the sticker matches.
 2. **Check:** Compares what you counted with the expected quantity (`Master Qty`) for every item: *Still to find*, *Extra*, *Matches* or *Needs a look*. Numbers settle once every box is in.

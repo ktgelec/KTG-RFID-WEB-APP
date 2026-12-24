@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Warehouse box scanner for stocktakes: read and write NFC box stickers, check counted stock against the expected quantities, and save the count as CSV.">
+<title>Box Scanner — Warehouse NFC Inventory &amp; Reconciliation</title>
+<style>
+  /* One meaning per colour: blue = do this, green = done or matches, amber = check this, red = failed or removes. */
+  :root {
+    --bg: #f5f7f8; --surface: #ffffff; --line: #c9d1d6; --control: #75838c; --text: #1f2a30; --muted: #51606a;
+    --brand: #1567c9; --brand-edge: #0d478c; --brand-soft: #e2effd; --brand-on: #ffffff; --brand-text: #0d478c;
+    --good: #58c322; --good-edge: #3b8a12; --good-soft: #e4f7d9; --good-on: #12290a; --good-text: #2a5f0d;
+    --warn: #ffc21a; --warn-edge: #b87f00; --warn-soft: #fff3cf; --warn-on: #332400; --warn-text: #6b4700;
+    --bad: #d32f2f; --bad-edge: #961c1c; --bad-soft: #fde6e6; --bad-on: #ffffff; --bad-text: #961c1c;
+    --nav: 76px;
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    --bg: #10181d; --surface: #18232a; --line: #33434d; --control: #7b8f9b; --text: #f1f5f7; --muted: #aebcc5;
+    --brand: #5bb0ff; --brand-edge: #2b75b8; --brand-soft: #15324b; --brand-on: #071a2b; --brand-text: #a3d2ff;
+    --good: #6fd43a; --good-edge: #40901a; --good-soft: #1d3a14; --good-on: #0d2106; --good-text: #a5ec80;
+    --warn: #ffc833; --warn-edge: #b07f00; --warn-soft: #40320c; --warn-on: #2e2100; --warn-text: #ffdd80;
+    --bad: #ff7a75; --bad-edge: #b83d39; --bad-soft: #481f20; --bad-on: #2d0706; --bad-text: #ffb3b0;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding: 76px 0 calc(var(--nav) + 150px); }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 500 16px/1.45 ui-rounded, "SF Pro Rounded", Nunito, system-ui, Roboto, "Segoe UI", sans-serif;
+    padding-bottom: calc(var(--nav) + 40px);
+  }
+  body.has-sheet { padding-bottom: calc(var(--nav) + 210px); }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 16px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  h1, h2, h3, p { margin: 0; }
+  h2 { font-size: 24px; line-height: 1.2; font-weight: 800; letter-spacing: -0.01em; }
+  h3 { font-size: 19px; line-height: 1.3; font-weight: 800; }
+  .muted { color: var(--muted); }
+  .code { font: 700 14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+  .num { font-variant-numeric: tabular-nums; }
+  .stack { display: grid; gap: 12px; }
+  .stack > * { min-width: 0; }
+  .row { display: flex; gap: 12px; }
+  .row > * { flex: 1 1 0; min-width: 0; }
+
+  :focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+
+  /* ---------- Buttons ---------- */
+  button {
+    font: inherit; font-size: 17px; font-weight: 800; line-height: 1.2; color: var(--text); cursor: pointer;
+    background: var(--surface); border: 2px solid var(--control); border-radius: 16px;
+    min-height: 52px; padding: 10px 18px; box-shadow: 0 4px 0 var(--control); margin-bottom: 4px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    touch-action: manipulation; transition: transform .08s, box-shadow .08s;
+  }
+  button:active { transform: translateY(4px); box-shadow: 0 0 0 var(--control); }
+  button svg { flex: none; }
+  .main { background: var(--brand); border-color: var(--brand); color: var(--brand-on); box-shadow: 0 4px 0 var(--brand-edge); min-height: 58px; }
+  .main:active { box-shadow: 0 0 0 var(--brand-edge); }
+  .main.big { min-height: 66px; font-size: 20px; }
+  .main.fix { background: var(--warn); border-color: var(--warn); color: var(--warn-on); box-shadow: 0 4px 0 var(--warn-edge); }
+  .main.fix:active { box-shadow: 0 0 0 var(--warn-edge); }
+  .main.danger { background: var(--bad); border-color: var(--bad); color: var(--bad-on); box-shadow: 0 4px 0 var(--bad-edge); }
+  .main.danger:active { box-shadow: 0 0 0 var(--bad-edge); }
+  .full { width: 100%; }
+  .plain { background: none; border-color: transparent; box-shadow: none; margin: 0; min-height: 48px; color: var(--brand-text); font-size: 16px; padding: 8px 12px; }
+  .plain:active { transform: none; box-shadow: none; background: var(--brand-soft); }
+  .plain.red { color: var(--bad-text); }
+  .plain.red:active { background: var(--bad-soft); }
+  .icon { width: 52px; padding: 0; flex: none !important; }
+  .icon.times { width: 60px; font-size: 15px; }
+
+  /* ---------- Fields ---------- */
+  label { display: block; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  input, textarea {
+    font: inherit; font-size: 18px; color: var(--text); background: var(--surface); width: 100%;
+    border: 2px solid var(--control); border-radius: 14px; min-height: 54px; padding: 10px 14px;
+  }
+  textarea { font: 500 14px/1.5 ui-monospace, Menlo, Consolas, monospace; resize: vertical; }
+  input::placeholder { color: var(--muted); opacity: 1; }
+  input.missing { border-color: var(--bad); background: var(--bad-soft); }
+  .hint { font-size: 15px; color: var(--muted); }
+  .hint.good { color: var(--good-text); font-weight: 700; }
+  .hint.bad { color: var(--bad-text); font-weight: 700; }
+
+  /* ---------- Top bar ---------- */
+  .top { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 2px solid var(--line); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 62px; }
+  .top h1 { font-size: 21px; font-weight: 800; }
+  .top button { min-height: 48px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 800; line-height: 1.2; white-space: nowrap;
+    border-radius: 999px; padding: 5px 11px; background: var(--bg); color: var(--muted); border: 2px solid var(--line);
+  }
+  .chip.good { background: var(--good-soft); color: var(--good-text); border-color: transparent; }
+  .chip.warn { background: var(--warn-soft); color: var(--warn-text); border-color: transparent; }
+  .chip.bad { background: var(--bad-soft); color: var(--bad-text); border-color: transparent; }
+  .practice-bar { background: var(--warn); color: var(--warn-on); font-weight: 700; }
+  .practice-bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; padding-bottom: 8px; }
+  .practice-bar button { background: transparent; color: inherit; border-color: currentColor; box-shadow: none; margin: 0; min-height: 48px; flex: none; font-size: 16px; }
+
+  main { padding-top: 20px !important; }
+
+  /* ---------- Scan panel ---------- */
+  .hero { border-radius: 24px; padding: 24px 20px 20px; background: var(--brand-soft); display: grid; gap: 16px; text-align: center; }
+  .hero h2 { font-size: 28px; }
+  .hero p { font-size: 17px; }
+  .hero .art { width: 132px; height: 104px; margin: 0 auto; display: block; }
+  .hero.on { background: var(--good-soft); grid-template-columns: 76px 1fr; text-align: left; align-items: center; padding: 18px; gap: 6px 14px; }
+  .hero.on .art { width: 76px; height: 60px; grid-row: span 2; }
+  .hero.on h2 { font-size: 22px; }
+  .hero.on button { grid-column: 1 / -1; margin-top: 8px; }
+  .art { color: var(--brand); }
+  .hero.on .art { color: var(--good-edge); }
+
+  .sum { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; min-height: 56px; }
+  .sum .main { min-height: 50px; }
+
+  /* ---------- Cards ---------- */
+  .card { background: var(--surface); border: 2px solid var(--line); border-radius: 20px; padding: 16px; }
+  .box { padding: 0; }
+  .box.check { border-color: var(--warn-edge); }
+  .box-head {
+    width: 100%; background: none; border: 0; box-shadow: none; margin: 0; border-radius: 18px; padding: 14px 16px; min-height: 76px;
+    display: flex; text-align: left; justify-content: flex-start; gap: 10px; font-weight: 500;
+  }
+  .box-head:active { transform: none; box-shadow: none; }
+  .box-head > div { flex: 1; min-width: 0; }
+  .box-head b { display: block; font-size: 20px; font-weight: 800; overflow-wrap: anywhere; }
+  .box-head span.muted { display: block; font-size: 15px; line-height: 1.4; }
+  .chev { flex: none; transition: transform .15s; }
+  .open > .box-head .chev, .open > .rec-head .chev { transform: rotate(180deg); }
+  .box-body { padding: 0 16px 16px; display: grid; gap: 14px; }
+  .box-body > * { min-width: 0; }
+
+  .item { border-top: 2px solid var(--line); padding-top: 14px; display: grid; gap: 10px; }
+  .item-name { display: flex; gap: 12px; align-items: flex-start; }
+  .item-name > div { min-width: 0; }
+  .item-name b { display: block; font-size: 17px; font-weight: 800; line-height: 1.3; }
+  .item-name .muted { display: block; font-size: 15px; }
+  .dot { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--control); margin-top: 1px; }
+  .qty { display: flex; gap: 12px; align-items: center; }
+  .qty-field { position: relative; flex: 1; min-width: 0; }
+  .qty-field input { font-size: 24px; font-weight: 800; min-height: 58px; padding-right: 74px; font-variant-numeric: tabular-nums; }
+  .qty-field span { position: absolute; right: 14px; top: 0; height: 58px; display: flex; align-items: center; color: var(--muted); font-weight: 700; pointer-events: none; }
+  .add-form { background: var(--bg); border-radius: 16px; padding: 14px; display: grid; gap: 12px; }
+  .pick {
+    width: 100%; justify-content: flex-start; text-align: left; box-shadow: none; margin: 0; border-color: var(--line);
+    min-height: 56px; font-size: 16px; font-weight: 700; padding: 8px 12px;
+  }
+  .pick:active { transform: none; box-shadow: none; background: var(--brand-soft); }
+  .pick span span { display: block; }
+  .stick { display: grid; gap: 8px; border-top: 2px solid var(--line); padding-top: 14px; }
+  .more { display: grid; justify-items: start; gap: 2px; }
+  .more .hint { padding: 0 12px; }
+
+  /* ---------- Check tab ---------- */
+  .bar { height: 16px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--good); border-radius: 999px; transition: width .25s; }
+  .bar.thin { height: 8px; }
+  .bar.blue i { background: var(--brand); }
+  .bar.amber i { background: var(--warn); }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .facts b { display: block; font-size: 28px; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .facts span { font-size: 15px; color: var(--muted); }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filters button { min-height: 48px; padding: 6px 14px; font-size: 15px; border-radius: 14px; box-shadow: none; margin: 0; border-color: var(--line); }
+  .filters button:active { transform: none; }
+  .filters button[aria-pressed="true"] { background: var(--brand-soft); color: var(--brand-text); border-color: var(--brand); }
+  .rec { padding: 0; }
+  .rec-head {
+    width: 100%; border: 0; background: none; box-shadow: none; margin: 0; padding: 14px 16px; border-radius: 18px;
+    display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 4px 12px; text-align: left; font-weight: 500; align-items: start;
+  }
+  .rec-head:active { transform: none; box-shadow: none; }
+  .rec-head b { font-size: 17px; font-weight: 800; line-height: 1.3; }
+  .rec-head .wide { grid-column: 2 / -1; font-size: 15px; color: var(--muted); }
+  .rec-body { padding: 0 16px 16px 54px; display: grid; gap: 10px; }
+  .rec-body .plain { justify-self: start; margin-left: -12px; }
+
+  /* ---------- Empty, details, lists ---------- */
+  .empty { text-align: center; padding: 28px 16px; color: var(--muted); }
+  .empty h3 { color: var(--text); margin-bottom: 4px; }
+  summary { cursor: pointer; font-weight: 800; color: var(--brand-text); min-height: 48px; display: flex; align-items: center; }
+  summary::before { content: "›"; font-size: 24px; margin-right: 8px; line-height: 1; transition: transform .15s; }
+  details[open] > summary::before { transform: rotate(90deg); }
+  .browse { max-height: 340px; overflow-y: auto; margin-top: 12px; }
+  .browse > div { padding: 10px 4px; border-bottom: 2px solid var(--line); }
+  .drag { border-color: var(--brand); background: var(--brand-soft); }
+  .tags { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tags button { flex-direction: column; gap: 2px; font-size: 16px; min-height: 74px; padding: 10px; }
+  .tags small { font-size: 14px; font-weight: 500; color: var(--muted); }
+
+  /* ---------- Bottom tabs ---------- */
+  .nav { position: fixed; inset: auto 0 0; z-index: 30; background: var(--surface); border-top: 2px solid var(--line); }
+  .nav .wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+  .nav button { min-height: 58px; border-color: transparent; background: none; box-shadow: none; margin: 0; color: var(--muted); font-size: 15px; flex-direction: column; gap: 3px; padding: 4px; position: relative; }
+  .nav button:active { transform: none; }
+  .nav button[aria-selected="true"] { background: var(--brand-soft); color: var(--brand-text); border-color: var(--brand); }
+  .nav i { position: absolute; top: 3px; left: calc(50% + 10px); min-width: 22px; padding: 0 6px; border-radius: 999px; background: var(--warn); color: var(--warn-on); font: 800 14px/22px system-ui, sans-serif; }
+
+  /* ---------- Feedback sheet ---------- */
+  #sheet { position: fixed; z-index: 25; inset: auto 0 var(--nav); background: var(--surface); border-top: 3px solid var(--control); animation: rise .2s ease-out; }
+  #sheet .wrap { padding-top: 14px; padding-bottom: 14px; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px 14px; align-items: center; }
+  #sheet .disc { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--control); color: var(--surface); font-size: 24px; font-weight: 900; }
+  #sheet strong { display: block; font-size: 20px; line-height: 1.25; font-weight: 800; overflow-wrap: anywhere; }
+  #sheet .act { grid-column: 1 / -1; }
+  #sheet .x { min-height: 48px; width: 48px; padding: 0; color: inherit; font-size: 20px; }
+  #sheet.good { background: var(--good-soft); color: var(--good-text); border-color: var(--good); }
+  #sheet.good .disc { background: var(--good); color: var(--good-on); }
+  #sheet.warn { background: var(--warn-soft); color: var(--warn-text); border-color: var(--warn); }
+  #sheet.warn .disc { background: var(--warn); color: var(--warn-on); }
+  #sheet.bad { background: var(--bad-soft); color: var(--bad-text); border-color: var(--bad); }
+  #sheet.bad .disc { background: var(--bad); color: var(--bad-on); }
+  @keyframes rise { from { transform: translateY(60px); opacity: 0; } }
+
+  /* ---------- Dialogs ---------- */
+  dialog {
+    width: 100%; max-width: 560px; max-height: 94vh; overflow-y: auto; margin: auto auto 0; padding: 22px 20px 20px;
+    border: 0; border-radius: 26px 26px 0 0; background: var(--surface); color: var(--text);
+  }
+  dialog::backdrop { background: rgba(10, 18, 24, .62); }
+  dialog h2:focus { outline: none; }
+  @media (min-width: 700px) { dialog { margin: auto; border-radius: 26px; } }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .grid4 input { text-align: center; font-weight: 800; padding: 10px 4px; }
+  .result { border-radius: 14px; padding: 12px 14px; background: var(--bg); color: var(--muted); }
+  .result.good { background: var(--good-soft); color: var(--good-text); font-weight: 700; }
+  .result.warn { background: var(--warn-soft); color: var(--warn-text); font-weight: 700; }
+  .result.bad { background: var(--bad-soft); color: var(--bad-text); font-weight: 700; }
+  .view { position: relative; aspect-ratio: 4 / 3; border-radius: 18px; overflow: hidden; background: #0b1216; }
+  .view video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .view::after { content: ""; position: absolute; inset: 14% 25%; border: 4px solid #fff; border-radius: 22px; }
+  #writeDialog { text-align: center; }
+  #writeDialog .art { width: 150px; margin: 0 auto; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    button:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="tapArt" viewBox="0 0 132 104">
+    <path d="M8 52 62 34l54 18v36L62 102 8 88z" fill="#c98b4b"/><path d="M8 52 62 34l54 18-54 16z" fill="#e8b071"/><path d="M62 68v34l54-14V52z" fill="#a86f35"/>
+    <rect x="20" y="66" width="28" height="18" rx="4" fill="#fff" transform="skewY(14) translate(0 -8)"/>
+    <rect x="70" y="2" width="34" height="58" rx="8" fill="#26343d" transform="rotate(24 87 31)"/><rect x="74" y="8" width="26" height="44" rx="4" fill="#8fd0ff" transform="rotate(24 87 31)"/>
+    <path d="M56 24a17 17 0 0 0-10 13M46 12a32 32 0 0 0-18 24" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div id="practiceBar" class="practice-bar" hidden><div class="wrap"><span>Practice mode. Nothing here is saved.</span><button type="button" id="practiceExit">Exit</button></div></div>
+<header class="top"><div class="wrap">
+  <h1>Box Scanner</h1>
+  <span id="scanChip" class="chip good" hidden>● Scanning</span>
+  <button type="button" id="menuBtn" class="plain">Menu</button>
+</div></header>
+
+<main class="wrap">
+  <section id="panelCount" class="stack" role="tabpanel" aria-labelledby="tabCount">
+    <div id="hero" class="hero"></div>
+    <div id="practiceTags" class="card stack" hidden>
+      <div><h3>Practice stickers</h3><p class="hint">Tap one to pretend your phone touched it.</p></div>
+      <div id="tags" class="tags"></div>
+      <details>
+        <summary>More practice tools</summary>
+        <div class="stack">
+          <div><label for="customTag">Text on a made-up sticker</label><textarea id="customTag" rows="4"></textarea></div>
+          <div class="row"><button type="button" id="tapCustom">Tap it</button><button type="button" id="tapError">Fake a bad read</button></div>
+        </div>
+      </details>
+    </div>
+    <div class="row">
+      <button type="button" id="qrBtn">Scan QR code</button>
+      <button type="button" id="addBoxBtn">Add by hand</button>
+    </div>
+    <div id="boxSum" class="sum" hidden>
+      <h2 id="boxSumText"></h2>
+      <button type="button" id="fixBtn" class="main fix" hidden></button>
+    </div>
+    <div id="searchWrap" hidden><label for="boxSearch">Find a box or item</label><input id="boxSearch" type="search" autocomplete="off"></div>
+    <div id="boxes" class="stack"></div>
+  </section>
+
+  <section id="panelCheck" class="stack" role="tabpanel" aria-labelledby="tabCheck" hidden></section>
+
+  <section id="panelFinish" class="stack" role="tabpanel" aria-labelledby="tabFinish" hidden>
+    <div class="card stack">
+      <div><h2 id="finTitle"></h2><p id="finText" class="muted" style="margin-top:4px"></p></div>
+      <button type="button" id="finFix" class="main fix" hidden>Fix missing numbers</button>
+      <button type="button" id="share" class="main big">Send the count</button>
+      <button type="button" id="saveTotals">Save item totals</button>
+      <button type="button" id="saveBoxes">Save box list</button>
+      <p class="hint">Both are CSV files that open in Excel.</p>
+      <details id="fileView" hidden>
+        <summary>See what’s in the file</summary>
+        <div class="stack"><p id="fileName" class="code"></p><textarea id="fileText" rows="7" readonly aria-label="File contents"></textarea><button type="button" id="copyFile">Copy</button></div>
+      </details>
+    </div>
+    <div id="dropZone" class="card stack">
+      <div><h3 id="listTitle"></h3><p id="listText" class="hint"></p></div>
+      <input id="file" type="file" hidden>
+      <button type="button" id="chooseFile">Choose product list</button>
+      <button type="button" id="useSite" class="plain" hidden>Use the website’s list instead</button>
+      <details id="browseWrap">
+        <summary>Look up a product</summary>
+        <input id="browseSearch" type="search" aria-label="Search products" placeholder="Colour, size or code">
+        <div id="browse" class="browse"></div>
+      </details>
+    </div>
+    <button type="button" id="clear" class="plain red">Start a new count</button>
+  </section>
+</main>
+
+<div id="sheet" hidden><div class="wrap">
+  <span class="disc" id="sheetIcon" aria-hidden="true"></span>
+  <div><strong id="sheetTitle"></strong><span id="sheetText"></span></div>
+  <button type="button" class="plain x" id="sheetClose" aria-label="Close message">✕</button>
+  <button type="button" class="act" id="sheetAct" hidden></button>
+</div></div>
+<div id="srPolite" class="sr" role="status"></div><div id="srAlert" class="sr" role="alert"></div>
+
+<nav class="nav"><div class="wrap" role="tablist" aria-label="Steps">
+  <button type="button" role="tab" id="tabCount" aria-controls="panelCount"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg>Count</button>
+  <button type="button" role="tab" id="tabCheck" aria-controls="panelCheck"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 2 2 3-4M3 17l2 2 3-4M12 6h9M12 17h9"/></svg>Check<i id="checkBadge" hidden></i></button>
+  <button type="button" role="tab" id="tabFinish" aria-controls="panelFinish"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 5h13l-3 4 3 4H5"/></svg>Finish</button>
+</div></nav>
+
+<dialog id="menuDialog" aria-labelledby="menuTitle"><div class="stack">
+  <h2 id="menuTitle">Menu</h2>
+  <button type="button" id="themeBtn"></button>
+  <button type="button" id="practiceBtn">Practice without stickers</button>
+  <button type="button" class="plain" data-close>Close</button>
+</div></dialog>
+
+<dialog id="writeDialog" aria-labelledby="writeTitle"><div class="stack">
+  <svg class="art" viewBox="0 0 132 104" aria-hidden="true"><use href="#tapArt"/></svg>
+  <h2 id="writeTitle" tabindex="-1"></h2>
+  <p class="muted">This replaces what’s on that sticker now.</p>
+  <button type="button" id="writePractice" class="main" hidden>Tap the practice sticker</button>
+  <button type="button" id="writeCancel">Cancel</button>
+</div></dialog>
+
+<dialog id="nameDialog" aria-labelledby="nameTitle"><form id="nameForm" class="stack" novalidate>
+  <h2 id="nameTitle"></h2>
+  <div id="nameParts" class="stack">
+    <div class="grid4">
+      <div><label for="locRoom">Room</label><input id="locRoom" placeholder="1" maxlength="6" autocomplete="off"></div>
+      <div><label for="locShelf">Shelf</label><input id="locShelf" placeholder="2" maxlength="6" autocomplete="off"></div>
+      <div><label for="locLevel">Level</label><input id="locLevel" placeholder="3" maxlength="6" autocomplete="off"></div>
+      <div><label for="locBox">Box</label><input id="locBox" placeholder="B1" maxlength="6" autocomplete="off"></div>
+    </div>
+    <button type="button" id="noShelf" class="plain">It’s not on a shelf</button>
+  </div>
+  <div id="nameCodeWrap" hidden><label for="nameCode">Box name</label><input id="nameCode" autocomplete="off" autocapitalize="characters"></div>
+  <p id="nameResult" class="result" role="status"></p>
+  <button type="submit" id="nameSave" class="main"></button>
+  <button type="button" id="nameMode" class="plain"></button>
+  <button type="button" class="plain" data-close>Cancel</button>
+</form></dialog>
+
+<dialog id="qrDialog" aria-labelledby="qrTitle"><div class="stack">
+  <h2 id="qrTitle">Scan a box QR code</h2>
+  <div id="qrScan" class="stack">
+    <div id="qrView" class="view"><video id="qrVideo" playsinline muted autoplay></video></div>
+    <p id="qrStatus" class="result" role="status"></p>
+    <button type="button" id="qrTorch" hidden>Turn on light</button>
+    <button type="button" id="qrRetry" hidden>Try the camera again</button>
+    <input id="qrFile" type="file" accept="image/*" hidden>
+    <button type="button" id="qrPhoto">Use a photo</button>
+    <form id="qrType" class="stack" novalidate><div><label for="qrInput">Or type the box name</label><input id="qrInput" autocomplete="off" autocapitalize="characters" placeholder="RM01-S02-L03-B1"></div><button type="submit">Find box</button></form>
+  </div>
+  <div id="qrFound" class="stack" hidden>
+    <p id="qrFoundText" class="result"></p>
+    <button type="button" id="qrMain" class="main"></button>
+    <button type="button" id="qrSticker" hidden>Save to sticker</button>
+    <button type="button" id="qrAgain">Scan again</button>
+  </div>
+  <button type="button" class="plain" data-close>Close</button>
+</div></dialog>
+
+<dialog id="clearDialog" aria-labelledby="clearTitle"><div class="stack">
+  <h2 id="clearTitle">Start a new count?</h2>
+  <p id="clearText"></p>
+  <button type="button" id="clearSave" class="main">Save a copy first</button>
+  <button type="button" id="clearYes" class="main danger">Start new count</button>
+  <button type="button" class="plain" data-close>Keep counting</button>
+</div></dialog>
+
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+<script>
+"use strict";
+var BOX_KEY = "boxScannerList", PRODUCT_KEY = "boxScannerProducts", SOURCE_KEY = "boxScannerProductSource", THEME_KEY = "boxScannerTheme";
+var TAG_LIMIT = 850;          /* usable bytes on an NTAG216, roughly */
+var HAS_NFC = "NDEFReader" in window;
+var boxes = read(BOX_KEY, []);
+var products = read(PRODUCT_KEY, {});
+/* "site" = loaded from the website, "file" = chosen by the user. The size shows whether the previous app
+   (index.html), which shares this storage, has changed the list since; if so its origin is unknown. */
+var savedSource = read(SOURCE_KEY, {});
+var listSource = savedSource.size === JSON.stringify(products).length ? savedSource.from : "";
+var siteList = null;          /* the website's current products.csv */
+var practice = null;          /* while practising: the real count, kept safe here */
+var scanAbort = null, scanning = false, writing = false, writeAbort = null, audio = null;
+var openBox = null, addingTo = null, moreFor = null, openRec = null, filter = "all", shownFile = "";
+
+/* Older versions could replace the real list with 8 sample products. Drop that list so the real one loads again. */
+if (products["DR-PVC-16-BLK"] && Object.keys(products).length <= 8) products = {};
+
+function $(id) { return document.getElementById(id); }
+
+function read(key, empty) {
+  try { return JSON.parse(localStorage.getItem(key)) || empty; }
+  catch (e) { return empty; }
+}
+
+function store(key, value) {
+  if (practice) return;
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch (e) { say("bad", "This phone couldn’t save", "Go to Finish and save your count now."); }
+}
+
+function save() { store(BOX_KEY, boxes); }
+
+function byteLen(str) { return new TextEncoder().encode(str || "").length; }
+
+function plural(n, word) { return n + " " + word + (n === 1 ? "" : "s"); }
+
+function el(tag, text, cls) {
+  var e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+
+function button(text, cls, onclick) {
+  var b = el("button", text, cls);
+  b.type = "button";
+  b.onclick = onclick;
+  return b;
+}
+
+function add(parent) {
+  for (var i = 1; i < arguments.length; i++) if (arguments[i]) parent.appendChild(arguments[i]);
+  return parent;
+}
+
+/* ---------- Sound and feedback ---------- */
+function ensureAudio() {
+  var Ctx = window.AudioContext || window.webkitAudioContext;
+  if (Ctx && !audio) audio = new Ctx();
+  if (audio && audio.state === "suspended") audio.resume();
+}
+
+/* good = one high tone, warn = two middle tones, bad = one low tone */
+function beep(kind) {
+  if (navigator.vibrate) navigator.vibrate(kind === "good" ? 100 : kind === "warn" ? [60, 60, 60] : [200, 80, 200]);
+  if (!audio) return;
+  (kind === "good" ? [880] : kind === "warn" ? [587, 740] : [220]).forEach(function (hz, i) {
+    var o = audio.createOscillator();
+    o.frequency.value = hz;
+    o.connect(audio.destination);
+    o.start(audio.currentTime + i * 0.16);
+    o.stop(audio.currentTime + i * 0.16 + 0.14);
+  });
+}
+
+var sheetTimer = null;
+/* kind: good (closes itself), warn, bad, info. action: { label, run } */
+function say(kind, title, text, action) {
+  clearTimeout(sheetTimer);
+  var s = $("sheet");
+  s.hidden = true;
+  void s.offsetWidth;          /* restart the slide-up for a repeated message */
+  s.className = kind;
+  $("sheetIcon").textContent = { good: "✓", warn: "!", bad: "✕", info: "i" }[kind];
+  $("sheetTitle").textContent = title;
+  $("sheetText").textContent = text || "";
+  var act = $("sheetAct");
+  act.hidden = !action;
+  if (action) {
+    act.textContent = action.label;
+    act.className = "act" + (kind === "warn" ? " main fix" : "");
+    act.onclick = function () { closeSheet(); action.run(); };
+  }
+  s.hidden = false;
+  document.body.classList.add("has-sheet");
+  $("srPolite").textContent = $("srAlert").textContent = "";
+  $(kind === "bad" ? "srAlert" : "srPolite").textContent = title + ". " + (text || "");
+  if (kind === "good" || kind === "info") sheetTimer = setTimeout(closeSheet, action ? 8000 : 3500);
+}
+
+function closeSheet() {
+  clearTimeout(sheetTimer);
+  $("sheet").hidden = true;
+  document.body.classList.remove("has-sheet");
+}
+$("sheetClose").onclick = closeSheet;
+
+/* ---------- Dialogs ---------- */
+function openDialog(id) { closeSheet(); if (!$(id).open) $(id).showModal(); }
+function closeDialogs() { document.querySelectorAll("dialog[open]").forEach(function (d) { d.close(); }); }
+document.querySelectorAll("[data-close]").forEach(function (b) { b.onclick = function () { b.closest("dialog").close(); }; });
+document.querySelectorAll("dialog").forEach(function (d) {
+  d.addEventListener("click", function (e) { if (e.target === d && d.id !== "writeDialog") d.close(); });
+});
+
+/* ---------- Theme ---------- */
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  $("themeBtn").textContent = t === "dark" ? "Use light colours" : "Use dark colours";
+}
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
+  applyTheme(saved === "dark" ? "dark" : "light");
+})();
+$("themeBtn").onclick = function () {
+  var t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  applyTheme(t);
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+};
+$("menuBtn").onclick = function () { openDialog("menuDialog"); };
+
+/* ---------- Tabs ---------- */
+var TABS = ["Count", "Check", "Finish"];
+function showTab(name, keepScroll) {
+  TABS.forEach(function (t) {
+    var on = t === name;
+    $("tab" + t).setAttribute("aria-selected", on ? "true" : "false");
+    $("tab" + t).tabIndex = on ? 0 : -1;
+    $("panel" + t).hidden = !on;
+  });
+  if (!keepScroll) window.scrollTo(0, 0);
+}
+TABS.forEach(function (t, i) {
+  $("tab" + t).onclick = function () { closeSheet(); showTab(t); };
+  $("tab" + t).onkeydown = function (e) {
+    var to = { ArrowRight: (i + 1) % 3, ArrowLeft: (i + 2) % 3, Home: 0, End: 2 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault();
+    showTab(TABS[to]);
+    $("tab" + TABS[to]).focus();
+  };
+});
+
+/* ---------- Product List ---------- */
+function parseCsv(text) {
+  var rows = [], row = [], cell = "", quoted = false;
+  text = text.replace(/^\uFEFF/, "");
+  for (var i = 0; i < text.length; i++) {
+    var c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if (c !== "\r") cell += c;
+  }
+  if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+
+function readProducts(text) {
+  var rows = parseCsv(String(text || "").replace(/^\uFEFF/, ""));
+  if (!rows.length) return null;
+  var head = rows[0].map(function (h) { return h.trim(); });
+  var col = function (name) { return head.indexOf(name); };
+  if (col("Unique ID") < 0 || col("Unit") < 0 || col("Master Qty") < 0) return null;
+  var out = {};
+  rows.slice(1).forEach(function (r) {
+    var get = function (name) { return (r[col(name)] || "").trim(); };
+    var id = get("Unique ID");
+    if (!id) return;
+    out[id.toUpperCase()] = {
+      id: id, type: get("Type"), material: get("Material"), size: get("Size"), colour: get("Colour"),
+      length: get("Length"), unit: get("Unit"), master: get("Master Qty")
+    };
+  });
+  return out;
+}
+
+function info(id) { return products[(id || "").toUpperCase()]; }
+
+function describe(p) {
+  return [p.type, p.material, p.size && p.size + " mm", p.colour, p.length].filter(Boolean).join(" · ");
+}
+
+function unitOf(id) {
+  var p = info(id);
+  if (p) return p.unit;
+  return /^MT-/i.test(id) ? "tubes" : "rolls";
+}
+
+/* ---------- Stickers ---------- */
+/* "150" gives 150, "6x25" gives 150, anything else is left blank */
+function readQty(text) {
+  var t = (text || "").trim();
+  var m = t.match(/^(\d+)\s*[x*]\s*(\d+)$/i);
+  if (m) return Number(m[1]) * Number(m[2]);
+  return /^\d+(\.\d+)?$/.test(t) ? Number(t) : "";
+}
+
+/* First line: BOX name. Every other line: ID,quantity (old long lines still work). */
+function parseSticker(text) {
+  var lines = text.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+  if (!lines.length || !/^BOX\s+\S/i.test(lines[0])) return null;
+  var box = { name: lines[0].replace(/^BOX\s+/i, "").trim(), time: new Date().toLocaleString(), items: [] };
+  lines.slice(1).forEach(function (line) {
+    var parts = line.split(",").map(function (p) { return p.trim(); });
+    if (!parts[0]) return;
+    box.items.push({ id: parts[0], qty: readQty(parts.length >= 8 ? parts[7] : parts[1]) });
+  });
+  return box;
+}
+
+function stickerText(box) {
+  return ["BOX " + box.name].concat(box.items.map(function (it) { return it.id + "," + it.qty; })).join("\n");
+}
+
+/* ---------- Standardized Box Location Code: RM<Room>-S<Shelf>-L<Level>[-B<Box>] ---------- */
+function padLocPart(val) {
+  var s = String(val || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!s) return "";
+  return /^\d$/.test(s) ? "0" + s : s;
+}
+
+function cleanBoxPart(val) {
+  var s = String(val || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!s) return "";
+  return s.replace(/^B(?=\d)/, "");
+}
+
+function formatBoxLocation(room, shelf, level, box) {
+  var rm = padLocPart(room), s = padLocPart(shelf), l = padLocPart(level), b = cleanBoxPart(box);
+  if (!rm || !s || !l) return "";
+  return "RM" + rm + "-S" + s + "-L" + l + (b ? "-B" + b : "");
+}
+
+function parseBoxLocation(code) {
+  var m = String(code || "").trim().toUpperCase().match(/^RM([A-Z0-9]+)-S([A-Z0-9]+)-L([A-Z0-9]+)(?:-B([A-Z0-9]+))?$/);
+  if (!m) return null;
+  return { room: m[1], shelf: m[2], level: m[3], box: m[4] || "" };
+}
+
+function describeBoxLocation(code) {
+  var loc = parseBoxLocation(code);
+  if (!loc) return "";
+  var shelfDesc = loc.shelf === "00" ? "Not on shelf (S00)" : "Shelf " + loc.shelf;
+  var levelDesc = loc.level === "00" ? "No level (L00)" : "Level " + loc.level;
+  return "Room " + loc.room + " · " + shelfDesc + " · " + levelDesc + (loc.box ? " · Box B" + loc.box : "");
+}
+
+function findBox(name) {
+  return boxes.some(function (b) { return b.name.toUpperCase() === name.toUpperCase(); });
+}
+
+/* ---------- Totals ---------- */
+function itemTotals() {
+  var map = {};
+  boxes.slice().reverse().forEach(function (b) {   /* oldest first, the order they were scanned */
+    b.items.forEach(function (it) {
+      var key = it.id.toUpperCase();
+      var t = map[key] || (map[key] = { id: it.id, counted: 0, blank: false, boxes: [] });
+      if (it.qty === "") t.blank = true; else t.counted += Number(it.qty);
+      if (t.boxes.indexOf(b.name) < 0) t.boxes.push(b.name);
+    });
+  });
+  return Object.keys(map).sort().map(function (k) {
+    var t = map[k], p = info(t.id);
+    t.unit = unitOf(t.id);
+    t.master = p && p.master !== "" ? Number(p.master) : "";
+    t.difference = t.master === "" ? "" : t.counted - t.master;
+    return t;
+  });
+}
+
+/* ---------- CSV files ---------- */
+function csv(rows) {
+  return rows.map(function (r) {
+    return r.map(function (value) {
+      var s = String(value === undefined ? "" : value);
+      if (typeof value === "string" && /^[=+\-@]/.test(s)) s = "'" + s;   /* stop Excel treating text as a formula */
+      return '"' + s.replace(/"/g, '""') + '"';
+    }).join(",");
+  }).join("\r\n");
+}
+
+function details(id) {
+  var p = info(id) || {};
+  return [p.type, p.material, p.size, p.colour, p.length].map(function (v) { return v || ""; });
+}
+
+function totalsCsv() {
+  var rows = [["Unique ID", "Type", "Material", "Size", "Colour", "Length", "Unit", "Counted", "Excel Qty", "Difference", "Boxes", "Note"]];
+  itemTotals().forEach(function (t) {
+    rows.push([t.id].concat(details(t.id), [t.unit, t.counted, t.master, t.difference, t.boxes.join(" "),
+              t.blank ? "a quantity was left blank" : (info(t.id) ? "" : "not in product list")]));
+  });
+  return csv(rows);
+}
+
+function boxesCsv() {
+  var rows = [["Box", "Room", "Shelf", "Level", "Box ID", "Unique ID", "Type", "Material", "Size", "Colour", "Length", "Unit", "Quantity", "Scanned at"]];
+  boxes.slice().reverse().forEach(function (b) {
+    var loc = parseBoxLocation(b.name) || { room: "", shelf: "", level: "", box: "" };
+    b.items.forEach(function (it) {
+      rows.push([b.name, loc.room, loc.shelf, loc.level, loc.box ? "B" + loc.box : "", it.id].concat(details(it.id), [unitOf(it.id), it.qty, b.time]));
+    });
+  });
+  return csv(rows);
+}
+
+function fileName(prefix) {
+  var d = new Date();
+  var two = function (n) { return String(n).padStart(2, "0"); };
+  return prefix + "-" + d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()) +
+         "-" + two(d.getHours()) + two(d.getMinutes()) + ".csv";
+}
+
+/* ---------- Reading Excel files ---------- */
+function normNumStr(val) {
+  if (val === null || val === undefined || val === "") return "";
+  if (typeof val === "number") return Number.isInteger(val) ? String(val) : String(val);
+  return String(val).trim();
+}
+
+function readProductsFromWorkbook(wb) {
+  if (!wb || !wb.SheetNames || !wb.SheetNames.length) return null;
+  var out = {};
+  var hasStockSheets = wb.SheetNames.indexOf("Drum Stock") >= 0 || wb.SheetNames.indexOf("Meter Stock") >= 0;
+
+  if (hasStockSheets) {
+    ["Drum Stock", "Meter Stock"].forEach(function (sheetName) {
+      var ws = wb.Sheets[sheetName];
+      if (!ws) return;
+      var rows = XLSX.utils.sheet_to_json(ws, { defval: "" });
+      var isMeter = sheetName === "Meter Stock";
+      rows.forEach(function (r) {
+        var id = String(r["Unique ID"] || "").trim();
+        if (!id) return;
+        var mat = String(r["Material / Print"] || "").trim();
+        if (!mat && !isMeter) {
+          var desc = String(r["Description (English)"] || "").toLowerCase();
+          if (desc.indexOf("inkjet-coded") >= 0) mat = "Inkjet-coded";
+        }
+        var length = "";
+        if (isMeter) {
+          var uRaw = String(r["Unit"] || "").toLowerCase();
+          if (uRaw.indexOf("1.2") >= 0 || /-1\.2m$/i.test(id)) length = "1.2m";
+          else if (uRaw.indexOf("1 m") >= 0 || uRaw.indexOf("1m") >= 0 || /-1m$/i.test(id)) length = "1m";
+          else length = String(r["Unit"] || "").trim();
+        } else {
+          length = String(r["Roll Length"] || "").trim().replace(/\s+/g, "");
+        }
+        out[id.toUpperCase()] = {
+          id: id,
+          type: String(r["Category"] || (isMeter ? "Meter Tube" : "Drum Tube")).trim(),
+          material: mat,
+          size: normNumStr(r["Size"]),
+          colour: String(r["Colour"] || "").trim(),
+          length: length,
+          unit: isMeter ? "tubes" : "rolls",
+          master: normNumStr(r["TOTAL (Stock + Display)"])
+        };
+      });
+    });
+    return Object.keys(out).length ? out : null;
+  }
+
+  for (var i = 0; i < wb.SheetNames.length; i++) {
+    var ws = wb.Sheets[wb.SheetNames[i]];
+    if (!ws) continue;
+    var aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+    if (!aoa.length) continue;
+    var head = aoa[0].map(function (h) { return String(h || "").trim(); });
+    var col = function (names) {
+      for (var k = 0; k < names.length; k++) {
+        var idx = head.indexOf(names[k]);
+        if (idx >= 0) return idx;
+      }
+      return -1;
+    };
+    var idIdx = col(["Unique ID", "SKU", "ItemCode"]);
+    var unitIdx = col(["Unit", "Category"]);
+    var qtyIdx = col(["Master Qty", "TOTAL (Stock + Display)", "Qty", "Total"]);
+    if (idIdx < 0 || unitIdx < 0 || qtyIdx < 0) continue;
+
+    var typeIdx = col(["Type", "Category"]);
+    var matIdx = col(["Material", "Material / Print"]);
+    var sizeIdx = col(["Size"]);
+    var colIdx = col(["Colour", "Color"]);
+    var lenIdx = col(["Length", "Roll Length"]);
+
+    for (var r = 1; r < aoa.length; r++) {
+      var row = aoa[r];
+      var id = String(row[idIdx] || "").trim();
+      if (!id) continue;
+      var unitVal = String(row[unitIdx] || "").trim();
+      if (/^drum\s*tube$/i.test(unitVal)) unitVal = "rolls";
+      else if (/^meter\s*tube$/i.test(unitVal)) unitVal = "tubes";
+      out[id.toUpperCase()] = {
+        id: id,
+        type: typeIdx >= 0 ? String(row[typeIdx] || "").trim() : "",
+        material: matIdx >= 0 ? String(row[matIdx] || "").trim() : "",
+        size: sizeIdx >= 0 ? normNumStr(row[sizeIdx]) : "",
+        colour: colIdx >= 0 ? String(row[colIdx] || "").trim() : "",
+        length: lenIdx >= 0 ? String(row[lenIdx] || "").trim().replace(/\s+/g, "") : "",
+        unit: unitVal,
+        master: normNumStr(row[qtyIdx])
+      };
+    }
+    if (Object.keys(out).length) return out;
+  }
+  return null;
+}
+
+function isExcelFile(file, bytes) {
+  var name = (file.name || "").toLowerCase();
+  if (/\.(xlsx|xlsm|xls|xlsb|ods)$/i.test(name)) return true;
+  if (bytes && bytes.length >= 4) {
+    if (bytes[0] === 0x50 && bytes[1] === 0x4B && bytes[2] === 0x03 && bytes[3] === 0x04) return true; // ZIP (xlsx/xlsm/ods)
+    if (bytes[0] === 0xD0 && bytes[1] === 0xCF && bytes[2] === 0x11 && bytes[3] === 0xE0) return true; // OLE2 (xls)
+  }
+  return false;
+}
+
+/* Used only by practice mode when no product list is loaded */
+var SAMPLE_PRODUCTS_CSV = [
+  "Unique ID,Type,Material,Size,Colour,Length,Unit,Master Qty",
+  "DR-PVC-16-BLK,Drum Roll,PVC,16,Black,100m,rolls,200",
+  "DR-XLPE-25-RED,Drum Roll,XLPE,25,Red,50m,rolls,80",
+  "DR-NYL-10-BLU,Drum Roll,Nylon,10,Blue,200m,rolls,120",
+  "DR-LSZH-20-WHT,Drum Roll,LSZH,20,White,100m,rolls,60",
+  "MT-HDPE-20-BLU,Meter Tube,HDPE,20,Blue,3m,tubes,150",
+  "MT-PVC-32-GRY,Meter Tube,PVC,32,Grey,3m,tubes,90",
+  "MT-PEX-16-WHT,Meter Tube,PEX,16,White,2m,tubes,240",
+  "MT-PP-25-GRN,Meter Tube,PP,25,Green,4m,tubes,100"
+].join("\n");
+
+/* ---------- QR contents ---------- */
+function parseQrPayload(raw) {
+  var text = (raw || "").trim();
+  if (!text) return null;
+
+  /* 1. Full multi-line sticker payload (BOX CODE\nID,QTY) */
+  if (/\r?\n/.test(text) && /^BOX\s+\S/i.test(text)) {
+    var parsed = parseSticker(text);
+    if (parsed) return { name: parsed.name, items: parsed.items };
+  }
+
+  /* 2. JSON payload: {"box": "..."} or {"code": "..."} */
+  if (text.charAt(0) === "{") {
+    try {
+      var obj = JSON.parse(text);
+      var code = obj.box || obj.boxCode || obj.code || obj.id || "";
+      if (code) return { name: String(code).trim().replace(/^BOX[:\s]+/i, ""), items: null };
+    } catch (e) {}
+  }
+
+  /* 3. URL payload: https://...?box=R01-S1-B01 */
+  if (/^https?:\/\//i.test(text)) {
+    try {
+      var u = new URL(text);
+      var q = u.searchParams.get("box") || u.searchParams.get("code") || u.searchParams.get("b");
+      if (q) return { name: q.trim().replace(/^BOX[:\s]+/i, ""), items: null };
+    } catch (e) {}
+  }
+
+  /* 4. Single-line BOX prefix or plain box code */
+  var single = text.split(/\r?\n/)[0].trim().replace(/^BOX[:\s]+/i, "");
+  return single ? { name: single, items: null } : null;
+}
+
+function findBoxObj(name) {
+  var target = (name || "").toUpperCase();
+  for (var i = 0; i < boxes.length; i++) {
+    if (boxes[i].name.toUpperCase() === target) return boxes[i];
+  }
+  return null;
+}
+
+/* ---------- Plain-language product details ---------- */
+function itemTitle(p) { return [p.colour, p.size && p.size + " mm", p.length].filter(Boolean).join(" · ") || p.type || p.id; }
+function itemSub(p) { return [p.type, p.material].filter(Boolean).join(" · "); }
+
+function colourDot(p) {
+  var d = el("span", undefined, "dot");
+  var c = p && { black: "#1d1d1f", blue: "#1e6fd9", yellow: "#ffd21f", green: "#2e9e44", red: "#d9302c", white: "#ffffff",
+    orange: "#f5871f", brown: "#7a4a24", grey: "#8b9399", gray: "#8b9399" }[(p.colour || "").toLowerCase()];
+  d.style.background = c || "repeating-linear-gradient(45deg, var(--surface) 0 4px, var(--line) 4px 8px)";
+  d.setAttribute("aria-hidden", "true");
+  return d;
+}
+
+function itemName(id) {
+  var p = info(id), wrap = el("div", undefined, "item-name"), text = el("div");
+  add(text, el("b", p ? itemTitle(p) : "Not on the product list"));
+  if (p) add(text, el("span", itemSub(p), "muted"));
+  add(text, el("span", id, "code muted"));
+  return add(wrap, colourDot(p), text);
+}
+
+function findProducts(text, limit) {
+  var words = text.trim().toUpperCase().split(/\s+/).filter(Boolean), out = [];
+  Object.keys(products).sort().some(function (k) {
+    var hay = k + " " + describe(products[k]).toUpperCase();
+    if (words.every(function (w) { return hay.indexOf(w) >= 0; })) out.push(products[k]);
+    return out.length >= limit;
+  });
+  return out;
+}
+
+/* What a typed quantity means. "6x25" is 6 times 25. */
+function quantity(text) {
+  var t = String(text).replace(/×/g, "x").trim(), n = readQty(t);
+  var m = t.match(/^(\d+)\s*[x*]\s*(\d+)$/i);
+  if (t === "") return { value: "", note: "", ok: true };
+  if (n === "") return { value: "", note: "Can’t read that number. Try 150 or 6x25.", ok: false };
+  return { value: n, note: m ? m[1] + " × " + m[2] + " = " + n : "", ok: true };
+}
+
+function boxProblems(box) {
+  var size = byteLen(stickerText(box));
+  return {
+    blanks: box.items.filter(function (it) { return it.qty === ""; }).length,
+    unknown: box.items.filter(function (it) { return !info(it.id); }).length,
+    size: size, big: size > TAG_LIMIT
+  };
+}
+function needsCheck(box) { var p = boxProblems(box); return p.blanks > 0 || p.unknown > 0 || p.big; }
+
+function boxSummary(box) {
+  if (!box.items.length) return "No items yet";
+  var sums = {};
+  box.items.forEach(function (it) { if (it.qty !== "") { var u = unitOf(it.id); sums[u] = (sums[u] || 0) + Number(it.qty); } });
+  return [plural(box.items.length, "item")].concat(Object.keys(sums).map(function (u) { return sums[u] + " " + u; })).join(" · ");
+}
+
+function boxEl(box) {
+  return Array.prototype.find.call(document.querySelectorAll("[data-box]"), function (c) { return c.dataset.box === box.name; });
+}
+
+/* Show one box, open, and put the cursor on its first missing number when asked. */
+function goToBox(box, focusMissing) {
+  closeDialogs();
+  openBox = box;
+  $("boxSearch").value = "";
+  showTab("Count", true);
+  draw();
+  var card = boxEl(box);
+  if (!card) return;
+  card.scrollIntoView({ block: "start" });
+  var target = focusMissing && card.querySelector("input.missing");
+  (target || card.querySelector(".box-head")).focus({ preventScroll: !target });
+}
+
+/* ---------- Scan panel ---------- */
+function art() {
+  var t = document.createElement("template");
+  t.innerHTML = '<svg class="art" viewBox="0 0 132 104" aria-hidden="true"><use href="#tapArt"/></svg>';
+  return t.content.firstChild;
+}
+
+function drawHero() {
+  var h = $("hero"), n = Object.keys(products).length;
+  h.textContent = "";
+  h.className = "hero" + (scanning ? " on" : "");
+  $("scanChip").hidden = !scanning;
+  add(h, art());
+  if (scanning) {
+    add(h, el("h2", boxes.length ? "Ready for the next box" : "Ready for a box"),
+      el("p", practice ? "Tap a practice sticker below." : "Hold your phone against its sticker."));
+    if (!practice) add(h, button("Pause", "", pauseScan));
+    return;
+  }
+  if (!HAS_NFC) {
+    add(h, el("h2", "Ready to count?"), el("p", "Tapping stickers needs Chrome on an Android phone. Here you can scan QR codes, add boxes by hand, or practise."),
+      button("Try a practice scan", "main big", startPractice));
+    return;
+  }
+  add(h, el("h2", boxes.length ? "Keep counting?" : "Ready to count?"));
+  if (n) add(h, el("p", n + " products loaded. Tap start, then hold your phone against a box sticker."), button(boxes.length ? "Continue scanning" : "Start scanning", "main big", startScan));
+  else add(h, el("p", "Add your product list first, so items show their names."), button("Choose product list", "main big", function () { $("file").click(); }), button("Start scanning without it", "plain", startScan));
+}
+
+/* ---------- Boxes ---------- */
+function draw() {
+  drawHero();
+  var area = $("boxes"), q = $("boxSearch").value.trim().toUpperCase();
+  area.textContent = "";
+  $("searchWrap").hidden = boxes.length < 6 && !q;
+  var shown = boxes.filter(function (b) {
+    return !q || b.name.toUpperCase().indexOf(q) >= 0 || b.items.some(function (it) {
+      return (it.id + " " + (info(it.id) ? describe(info(it.id)) : "")).toUpperCase().indexOf(q) >= 0;
+    });
+  });
+  shown.forEach(function (b) { add(area, boxCard(b)); });
+  if (q && !shown.length) {
+    var none = el("div", undefined, "empty");
+    add(area, add(none, el("h3", "No box or item matches"), button("Show all boxes", "plain", function () { $("boxSearch").value = ""; draw(); })));
+  }
+  refreshTotals();
+}
+
+/* Everything that depends on the numbers but must not rebuild the field being typed in. */
+function refreshTotals() {
+  var bad = boxes.filter(needsCheck);
+  $("boxSum").hidden = !boxes.length;
+  $("boxSumText").textContent = plural(boxes.length, "box").replace("boxs", "boxes") + " counted";
+  $("fixBtn").hidden = !bad.length;
+  $("fixBtn").textContent = bad.length + " to check";
+  $("fixBtn").onclick = function () {
+    var next = bad[(bad.indexOf(openBox) + 1) % bad.length];
+    goToBox(next, true);
+  };
+  drawCheck();
+  drawFinish();
+}
+
+function chevron() {
+  var t = document.createElement("template");
+  t.innerHTML = '<svg class="chev" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  return t.content.firstChild;
+}
+
+function boxCard(box) {
+  var isOpen = openBox === box;
+  var card = el("article", undefined, "card box" + (isOpen ? " open" : ""));
+  card.dataset.box = box.name;
+
+  var head = button(undefined, "box-head", function () {
+    openBox = isOpen ? null : box;
+    addingTo = moreFor = null;
+    draw();
+    var c = boxEl(box);
+    if (c) { c.querySelector(".box-head").focus({ preventScroll: true }); if (!isOpen) c.scrollIntoView({ block: "nearest" }); }
+  });
+  head.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  var text = el("div"), place = describeBoxLocation(box.name), sub = el("span", "", "muted num"), chip = el("span", "", "chip");
+  add(text, el("b", box.name), place && el("span", place.replace(/(\S) (?=[^·])/g, function (m, c) { return c === "·" ? m : c + "\u00a0"; }), "muted"), sub);
+  add(head, text, chip, chevron());
+  add(card, head);
+
+  var foot = el("div", undefined, "stick");
+  var refresh = function () {
+    var p = boxProblems(box), n = p.blanks + p.unknown + (p.big ? 1 : 0);
+    sub.textContent = boxSummary(box);
+    chip.textContent = n ? n + " to check" : box.items.length ? "✓ Ready" : "Empty";
+    chip.className = "chip" + (n ? " warn" : box.items.length ? " good" : "");
+    card.classList.toggle("check", n > 0);
+    if (isOpen) drawStickerStep(foot, box, p);
+  };
+  if (!isOpen) { refresh(); return card; }
+
+  var body = el("div", undefined, "box-body");
+  box.items.forEach(function (it) { add(body, itemRow(box, it, function () { refresh(); refreshTotals(); })); });
+  if (addingTo === box) add(body, addItemForm(box));
+  else add(body, button("Add an item", box.items.length ? "full" : "main full", function () {
+    addingTo = box; draw(); boxEl(box).querySelector(".add-form input").focus();
+  }));
+  add(body, foot);
+
+  var more = el("div", undefined, "more");
+  if (moreFor === box) {
+    var size = byteLen(stickerText(box));
+    add(more, button("Change box name", "plain", function () { openName(box); }),
+      button("Remove this box", "plain red", function () { removeBox(box); }),
+      el("p", "Added " + box.time + ". Uses " + size + " of " + TAG_LIMIT + " bytes on the sticker.", "hint"));
+  } else add(more, button("More options", "plain", function () { moreFor = box; draw(); boxEl(box).querySelector(".more button").focus(); }));
+  add(body, more);
+  add(card, body);
+  refresh();
+  return card;
+}
+
+/* The one thing left to do for this box. */
+function drawStickerStep(foot, box, p) {
+  foot.textContent = "";
+  foot.hidden = !box.items.length;
+  var canSave = HAS_NFC || practice;
+  if (p.blanks) {
+    add(foot, button(p.blanks === 1 ? "Fill the missing number" : "Fill " + p.blanks + " missing numbers", "main fix full", function () {
+      var i = foot.parentNode.querySelector("input.missing");
+      if (i) i.focus();
+    }));
+    return;
+  }
+  if (p.unknown) add(foot, el("p", plural(p.unknown, "item") + (p.unknown === 1 ? " isn’t" : " aren’t") + " on the product list. Check the code, or remove it.", "result warn"));
+  if (p.big) { add(foot, el("p", "Too much for one sticker. Split this into two boxes.", "result warn")); return; }
+  if (p.size > 700) add(foot, el("p", "This sticker is almost full.", "hint"));
+  if (!canSave) { if (box.dirty) add(foot, el("p", "To save this to a sticker, use Chrome on an Android phone.", "hint")); return; }
+  if (box.dirty) add(foot, el("p", "The sticker doesn’t have these changes yet.", "hint"));
+  add(foot, button("Save to sticker", (box.dirty ? "main " : "") + "full", function () { writeSticker(box); }));
+}
+
+function itemRow(box, it, changed) {
+  var row = el("div", undefined, "item"), qty = el("div", undefined, "qty"), field = el("div", undefined, "qty-field");
+  var input = el("input"), note = el("p", "", "hint");
+  var name = info(it.id) ? itemTitle(info(it.id)) : it.id;
+  input.inputMode = "numeric";
+  input.autocomplete = "off";
+  input.placeholder = "?";
+  input.value = it.qty;
+  input.setAttribute("aria-label", "How many " + unitOf(it.id) + " of " + name);
+  var show = function (q) {
+    input.classList.toggle("missing", q.value === "");
+    input.setAttribute("aria-invalid", q.value === "" ? "true" : "false");
+    note.textContent = q.note || (q.value === "" ? "Missing number" : "");
+    note.className = "hint" + (q.value === "" ? " bad" : " good");
+    note.hidden = !note.textContent;
+  };
+  show(quantity(it.qty));
+  input.oninput = function () {
+    var q = quantity(input.value);
+    if (q.value !== it.qty) box.dirty = true;
+    it.qty = q.value;            /* unreadable text counts as missing, never as a guess */
+    show(q);
+    save();
+    changed();
+  };
+  input.onchange = function () { if (it.qty !== "") input.value = it.qty; };
+  input.onkeydown = function (e) { if (e.key === "Enter") input.blur(); };
+  add(field, input, el("span", unitOf(it.id)));
+
+  var times = button("6×25", "icon times", function () {
+    if (/^\s*\d+\s*$/.test(input.value)) { input.value = input.value.trim() + "x"; input.oninput(); }
+    input.focus();
+  });
+  times.setAttribute("aria-label", "Multiply, for example 6 bags times 25");
+  times.onmousedown = function (e) { e.preventDefault(); };   /* keep the keypad open */
+  var bin = button("", "icon", function () { removeItem(box, it); });
+  bin.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+  bin.setAttribute("aria-label", "Remove " + name);
+  return add(row, itemName(it.id), add(qty, field, times, bin), note);
+}
+
+function addItemForm(box) {
+  var form = el("form", undefined, "add-form"), chosen = null;
+  form.noValidate = true;
+  var idWrap = el("div"), idLabel = el("label", "Which item?"), id = el("input");
+  id.id = "addId"; idLabel.htmlFor = "addId"; id.autocomplete = "off"; id.placeholder = "Colour, size or code";
+  var picks = el("div", undefined, "stack");
+  var qWrap = el("div"), qLabel = el("label", "How many?"), qty = el("input");
+  qty.id = "addQty"; qLabel.htmlFor = "addQty"; qty.autocomplete = "off"; qty.placeholder = "150 or 6x25";
+  var note = el("p", "", "hint"), hasList = Object.keys(products).length > 0;
+  note.setAttribute("role", "status");
+  add(idWrap, idLabel, id); add(qWrap, qLabel, qty);
+
+  var choose = function (p) { chosen = p; id.value = p.id; list(); qty.focus(); };
+  var list = function () {
+    picks.textContent = "";
+    chosen = info(id.value.trim()) || null;
+    qLabel.textContent = "How many" + (id.value.trim() ? " " + unitOf(id.value.trim()) : "") + "?";
+    note.textContent = ""; note.className = "hint";
+    if (chosen) { add(picks, itemName(chosen.id)); return; }
+    if (!id.value.trim() || !hasList) return;
+    var found = findProducts(id.value, 5);
+    found.forEach(function (p) {
+      var b = button(undefined, "pick", function () { choose(p); }), t = el("span");
+      add(t, el("span", itemTitle(p)), el("span", p.id, "code muted"));
+      add(picks, add(b, colourDot(p), t));
+    });
+    if (!found.length) { note.textContent = "Nothing on the product list matches that."; note.className = "hint bad"; }
+  };
+  id.oninput = list;
+  id.onkeydown = function (e) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    var found = findProducts(id.value, 2);
+    if (chosen || !hasList) qty.focus();
+    else if (id.value.trim() && found.length === 1) choose(found[0]);
+  };
+  qty.oninput = function () { var q = quantity(qty.value); note.textContent = q.note; note.className = "hint " + (q.ok ? "good" : ""); };
+  form.onsubmit = function (e) {
+    e.preventDefault();
+    var fail = function (text, field) { note.textContent = text; note.className = "hint bad"; field.focus(); };
+    var code = id.value.trim(), q = quantity(qty.value);
+    if (!code || (hasList && !chosen)) return fail("Pick an item from the list first.", id);
+    if (chosen) code = chosen.id;
+    if (box.items.some(function (it) { return it.id.toUpperCase() === code.toUpperCase(); })) return fail("That item is already in this box. Change its number above.", id);
+    if (q.value === "") return fail(q.note || "How many? Type 150 or 6x25.", qty);
+    box.items.push({ id: code, qty: q.value });
+    box.dirty = true;
+    save();
+    draw();
+    boxEl(box).querySelector("#addId").focus();
+    say("good", "Added to " + box.name, (chosen ? itemTitle(chosen) + ": " : code + ": ") + q.value + " " + unitOf(code));
+  };
+  var ok = el("button", "Add item", "main");
+  ok.type = "submit";
+  var done = button("Done", "", function () { addingTo = null; draw(); boxEl(box).querySelector(".box-head").focus({ preventScroll: true }); });
+  return add(form, idWrap, picks, qWrap, note, add(el("div", undefined, "row"), ok, done));
+}
+
+function removeItem(box, it) {
+  var i = box.items.indexOf(it), was = box.dirty;
+  box.items.splice(i, 1);
+  box.dirty = true;
+  save(); draw();
+  boxEl(box).querySelector(".box-head").focus({ preventScroll: true });
+  say("info", "Item removed", info(it.id) ? itemTitle(info(it.id)) : it.id, { label: "Undo", run: function () {
+    if (boxes.indexOf(box) < 0) return;
+    box.items.splice(Math.min(i, box.items.length), 0, it); box.dirty = was; save(); draw();
+  } });
+}
+
+function removeBox(box) {
+  var i = boxes.indexOf(box);
+  boxes.splice(i, 1);
+  openBox = moreFor = null;
+  save(); draw();
+  say("info", box.name + " removed", "It’s no longer in this count.", { label: "Undo", run: function () {
+    if (findBox(box.name)) return;
+    boxes.splice(Math.min(i, boxes.length), 0, box); save(); goToBox(box);
+  } });
+}
+
+$("boxSearch").oninput = draw;
+
+/* ---------- Naming a box: new box, or change of name ---------- */
+var naming = null, nameByCode = false;
+function openName(box) {
+  naming = box || null;
+  var loc = box ? parseBoxLocation(box.name) : null;
+  nameByCode = Boolean(box && !loc);
+  $("nameTitle").textContent = box ? "Change box name" : "Add a box";
+  $("nameSave").textContent = box ? "Save name" : "Add box";
+  $("locRoom").value = loc ? loc.room : $("locRoom").value && !box ? $("locRoom").value : "";
+  $("locShelf").value = loc ? loc.shelf : ""; $("locLevel").value = loc ? loc.level : ""; $("locBox").value = loc && loc.box ? "B" + loc.box : "";
+  $("nameCode").value = box ? box.name : "";
+  showNameMode();
+  openDialog("nameDialog");
+  $(nameByCode ? "nameCode" : "locRoom").focus();
+}
+function showNameMode() {
+  $("nameParts").hidden = nameByCode;
+  $("nameCodeWrap").hidden = !nameByCode;
+  $("nameMode").textContent = nameByCode ? "Use room and shelf instead" : "Type a name instead";
+  checkName(false);
+}
+function typedName() {
+  if (!nameByCode) return formatBoxLocation($("locRoom").value, $("locShelf").value, $("locLevel").value, $("locBox").value);
+  var n = $("nameCode").value.trim().replace(/^BOX[:\s]+/i, "").replace(/\s+/g, "-");
+  return naming ? n : n.toUpperCase();
+}
+function checkName(final) {
+  var r = $("nameResult"), name = typedName(), text, kind = "";
+  var gap = !nameByCode && ["Room", "Shelf", "Level"].filter(function (f) { return !$("loc" + f).value.trim(); });
+  if (!name) {
+    text = nameByCode ? "Type a name, such as BOX-14." : "Add the " + gap.join(" and ").toLowerCase().replace(" and shelf and", ", shelf and") + " to finish.";
+    if (final) kind = "bad";
+  } else if (boxes.some(function (b) { return b !== naming && b.name.toUpperCase() === name.toUpperCase(); })) {
+    text = name + " is already in this count."; kind = "bad";
+  } else { text = (naming ? "New name: " : "New box: ") + name; kind = "good"; }
+  r.textContent = text;
+  r.className = "result " + kind;
+  return kind === "good" ? name : "";
+}
+["locRoom", "locShelf", "locLevel", "locBox", "nameCode"].forEach(function (f) { $(f).oninput = function () { checkName(false); }; });
+$("noShelf").onclick = function () { $("locShelf").value = $("locLevel").value = "00"; checkName(false); $("locBox").focus(); };
+$("nameMode").onclick = function () { nameByCode = !nameByCode; showNameMode(); $(nameByCode ? "nameCode" : "locRoom").focus(); };
+$("addBoxBtn").onclick = function () { openName(null); };
+$("nameForm").onsubmit = function (e) {
+  e.preventDefault();
+  var name = checkName(true), box = naming;
+  if (!name) return;
+  if (box) {
+    if (name !== box.name) { box.name = name; box.dirty = true; save(); }
+    goToBox(box);
+    say("good", "Name saved", box.name);
+  } else addNewBox(name, []);
+};
+
+function addNewBox(name, items) {
+  var box = { name: name, time: new Date().toLocaleString(), items: items, dirty: true };
+  boxes.unshift(box);
+  addingTo = items.length ? null : box;
+  moreFor = null;
+  save();
+  goToBox(box);
+  var first = boxEl(box).querySelector("#addId");
+  if (first) first.focus();
+  say("good", name + " added", items.length ? boxSummary(box) : "Now add what’s inside.");
+  return box;
+}
+
+/* ---------- Reading stickers ---------- */
+function addSticker(text) {
+  closeDialogs();
+  if (!text.trim()) return blankSticker();
+  var box = parseSticker(text);
+  if (!box) {
+    beep("bad");
+    say("bad", "This isn’t a box sticker", "Nothing was added. A box sticker starts with BOX and a name.");
+    return;
+  }
+  var had = findBoxObj(box.name);
+  if (had) {
+    beep("warn");
+    say("info", had.name + " is already counted", "Nothing changed.", { label: "Open box", run: function () { goToBox(had); } });
+    return;
+  }
+  boxes.unshift(box);
+  addingTo = moreFor = null;
+  save();
+  goToBox(box);
+  var p = boxProblems(box), notes = [];
+  if (p.blanks) notes.push(plural(p.blanks, "missing number"));
+  if (p.unknown) notes.push(plural(p.unknown, "item") + " not on the product list");
+  beep(notes.length ? "warn" : "good");
+  if (notes.length) say("warn", box.name + " added", "Please check: " + notes.join(", ") + ".", p.blanks ? { label: "Fix now", run: function () { goToBox(box, true); } } : null);
+  else say("good", box.name + " added", boxSummary(box));
+}
+
+function blankSticker() {
+  beep("warn");
+  say("info", "This sticker is blank", "Set it up for a box, then save to it.", { label: "Set it up", run: function () { openName(null); } });
+}
+function badRead() {
+  beep("bad");
+  say("bad", "Couldn’t read that sticker", "Hold your phone still and tap again.");
+}
+
+function startScan() {
+  ensureAudio();
+  closeSheet();
+  var abort = scanAbort = new AbortController(), reader = new NDEFReader();
+  reader.onreading = function (event) {
+    if (writing || practice || abort.signal.aborted) return;
+    var records = event.message.records;
+    for (var i = 0; i < records.length; i++) {
+      if (records[i].recordType === "text") {
+        addSticker(new TextDecoder(records[i].encoding || "utf-8").decode(records[i].data));
+        return;
+      }
+    }
+    closeDialogs();
+    blankSticker();
+  };
+  reader.onreadingerror = function () { if (!writing && !practice && !abort.signal.aborted) badRead(); };
+  reader.scan({ signal: abort.signal }).then(function () {
+    if (abort.signal.aborted) return;
+    scanning = true;
+    drawHero();
+  }).catch(function (error) {
+    if (abort.signal.aborted) return;
+    scanning = false;
+    drawHero();
+    say("bad", "Scanning didn’t start", "Turn on NFC in your phone’s settings, and choose Allow if asked. (" + error.message + ")");
+  });
+}
+function pauseScan() {
+  if (scanAbort) scanAbort.abort();
+  scanning = false;
+  drawHero();
+}
+
+/* ---------- Writing stickers ---------- */
+function writeSticker(box) {
+  if (writing) return;
+  var text = stickerText(box), p = boxProblems(box);
+  if (p.blanks || p.big || !box.items.length) { goToBox(box, true); return; }
+  ensureAudio();
+  closeDialogs();
+  writing = true;
+  writeAbort = new AbortController();
+  $("writeTitle").textContent = "Hold your phone on the sticker for " + box.name;
+  $("writePractice").hidden = !practice;
+  openDialog("writeDialog");
+  $("writeTitle").focus();
+  var signal = writeAbort.signal;
+  var job = practice ? practiceWrite(text, signal)
+    : new NDEFReader().write({ records: [{ recordType: "text", data: text, lang: "en" }] }, { signal: signal });
+  job.then(function () {
+    $("writeDialog").close();
+    if (stickerText(box) === text) box.dirty = false;
+    save(); draw();
+    beep("good");
+    say("good", "Sticker saved", box.name + " is up to date.");
+  }).catch(function (error) {
+    $("writeDialog").close();
+    if (error.name === "AbortError") { say("info", "Cancelled", "The sticker wasn’t changed."); return; }
+    beep("bad");
+    say("bad", "The sticker wasn’t saved", "Hold your phone still and try again. (" + error.message + ")", { label: "Try again", run: function () { writing = false; writeSticker(box); } });
+  }).then(function () {
+    /* wait a moment so the same tap is not also read as a new scan */
+    setTimeout(function () { if (!$("writeDialog").open) writing = false; }, 400);
+  });
+}
+$("writeCancel").onclick = function () { writeAbort.abort(); };
+$("writeDialog").addEventListener("cancel", function (e) { e.preventDefault(); writeAbort.abort(); });
+
+/* ---------- Practice mode: a throwaway count, kept apart from the real one ---------- */
+var tags = [], practiceTap = null;
+function practiceTags() {
+  var ids = Object.keys(products).sort().map(function (k) { return products[k].id; });
+  var drum = ids.filter(function (id) { return unitOf(id) === "rolls"; }), tube = ids.filter(function (id) { return unitOf(id) === "tubes"; });
+  var a = drum[0] || ids[0], b = tube[0] || ids[1] || a, c = tube[5] || ids[2] || b;
+  return [
+    { name: "Good sticker", hint: "Everything filled in", text: "BOX RM01-S01-L01-B1\n" + a + ",12\n" + b + ",5x25" },
+    { name: "Missing number", hint: "One quantity is blank", text: "BOX RM01-S01-L02-B2\n" + b + ",50\n" + c + "," },
+    { name: "Unknown item", hint: "Not on the product list", text: "BOX RM01-S00-L00-B3\n" + a + ",4\nXX-OLD-99,15" },
+    { name: "Blank sticker", hint: "Nothing on it yet", text: "" }
+  ];
+}
+function startPractice() {
+  closeDialogs();
+  if (practice) return;
+  pauseScan();
+  ensureAudio();
+  practice = { boxes: boxes, products: products, source: listSource };
+  boxes = [];
+  if (!Object.keys(products).length) products = readProducts(SAMPLE_PRODUCTS_CSV);
+  openBox = addingTo = moreFor = null;
+  tags = practiceTags();
+  $("customTag").value = tags[1].text.replace("B2", "B9");
+  scanning = true;
+  practiceChanged();
+}
+function stopPractice() {
+  closeDialogs(); closeSheet();
+  boxes = practice.boxes; products = practice.products; listSource = practice.source;
+  practice = null;
+  scanning = false;
+  openBox = addingTo = moreFor = null;
+  practiceChanged();
+}
+function practiceChanged() {
+  $("practiceBar").hidden = $("practiceTags").hidden = !practice;
+  $("practiceBtn").hidden = Boolean(practice);
+  $("fileView").hidden = true;
+  $("boxSearch").value = "";
+  drawTags();
+  showTab("Count");
+  draw();
+}
+function drawTags() {
+  $("tags").textContent = "";
+  tags.forEach(function (t) {
+    var b = button(t.name, "", function () { ensureAudio(); addSticker(t.text); });
+    add($("tags"), add(b, el("small", t.hint)));
+  });
+}
+function practiceWrite(text, signal) {
+  return new Promise(function (resolve, reject) {
+    signal.addEventListener("abort", function () { var e = new Error("Cancelled"); e.name = "AbortError"; reject(e); });
+    practiceTap = function () {
+      tags[3] = { name: "Your sticker", hint: parseSticker(text).name, text: text };
+      drawTags();
+      resolve();
+    };
+  });
+}
+$("writePractice").onclick = function () { if (practiceTap) practiceTap(); };
+$("practiceBtn").onclick = startPractice;
+$("practiceExit").onclick = stopPractice;
+$("tapCustom").onclick = function () { ensureAudio(); addSticker($("customTag").value); };
+$("tapError").onclick = function () { ensureAudio(); badRead(); };
+
+/* ---------- Check tab ---------- */
+function recGroup(t) {
+  if (t.blank || t.master === "" || isNaN(t.master)) return "look";
+  return t.difference === 0 ? "match" : t.difference < 0 ? "short" : "extra";
+}
+function drawCheck() {
+  var area = $("panelCheck"), list = itemTotals(), seen = {}, groups = { look: [], short: [], extra: [], match: [], all: list, todo: [] };
+  list.forEach(function (t) { seen[t.id.toUpperCase()] = true; groups[recGroup(t)].push(t); });
+  Object.keys(products).sort().forEach(function (k) {
+    if (seen[k]) return;
+    var p = products[k], m = p.master === "" ? "" : Number(p.master);
+    if (m === 0) return;         /* none expected, none found */
+    groups.todo.push({ id: p.id, counted: 0, blank: false, boxes: [], unit: p.unit, master: m, difference: m === "" ? "" : -m });
+  });
+  $("checkBadge").hidden = !groups.look.length;
+  $("checkBadge").textContent = groups.look.length;
+  area.textContent = "";
+  add(area, el("h2", "How the count compares"));
+  if (!list.length) {
+    var empty = el("div", undefined, "card empty");
+    add(area, add(empty, el("h3", "Nothing to compare yet"), el("p", "Count a box, and its items show up here."), button("Go to Count", "plain", function () { showTab("Count"); })));
+    return;
+  }
+  var known = list.filter(function (t) { return info(t.id); }).length, all = known + groups.todo.length;
+  var top = el("div", undefined, "card stack"), facts = el("div", undefined, "facts num");
+  var sum = function (u) { return list.reduce(function (n, t) { return n + (t.unit === u ? t.counted : 0); }, 0); };
+  [[boxes.length, boxes.length === 1 ? "box" : "boxes"], [sum("rolls"), "rolls"], [sum("tubes"), "tubes"]].forEach(function (f) {
+    add(facts, add(el("div"), el("b", String(f[0])), el("span", f[1])));
+  });
+  add(top, facts);
+  if (all) add(top, meter(known / all, ""), el("p", known + " of " + all + " products found so far. Numbers settle once every box is in."));
+  add(area, top);
+
+  if (filter !== "all" && !groups[filter].length) filter = "all";
+  var bar = el("div", undefined, "filters");
+  bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Show");
+  [["all", "All counted"], ["look", "Needs a look"], ["short", "Still to find"], ["extra", "Extra"], ["match", "Matches"], ["todo", "Not counted yet"]].forEach(function (f) {
+    if (!groups[f[0]].length) return;
+    var b = button(f[1] + " " + groups[f[0]].length, "num", function () { filter = f[0]; openRec = null; drawCheck(); area.querySelector('[aria-pressed="true"]').focus({ preventScroll: true }); });
+    b.setAttribute("aria-pressed", filter === f[0] ? "true" : "false");
+    add(bar, b);
+  });
+  add(area, bar);
+  groups[filter].forEach(function (t) { add(area, recCard(t)); });
+}
+function meter(part, cls) {
+  var m = el("div", undefined, "bar " + cls), i = el("i");
+  i.style.width = Math.max(0, Math.min(100, part * 100)) + "%";
+  m.setAttribute("aria-hidden", "true");
+  return add(m, i);
+}
+function recCard(t) {
+  var p = info(t.id), g = recGroup(t), isOpen = openRec === t.id;
+  var card = el("article", undefined, "card rec" + (isOpen ? " open" : ""));
+  var head = button(undefined, "rec-head", function () { openRec = isOpen ? null : t.id; drawCheck(); var h = document.querySelector('[data-rec="' + CSS.escape(t.id) + '"]'); if (h) h.focus({ preventScroll: true }); });
+  head.dataset.rec = t.id;
+  head.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  var d = Math.abs(t.difference);
+  var result = t.blank ? ["Missing number", "warn"] : !p ? ["Not on list", "warn"] : g === "look" ? ["No expected number", "warn"]
+    : g === "match" ? ["✓ Matches", "good"] : g === "extra" ? [d + " extra", "warn"] : [d + " to find", ""];
+  add(head, colourDot(p), el("b", p ? itemTitle(p) : t.id), el("span", result[0], "chip num " + result[1]),
+    el("span", "Counted " + t.counted + (t.master === "" ? "" : " of " + t.master) + " " + t.unit, "wide num"));
+  if (t.master) { var m = meter(t.counted / t.master, "thin " + (g === "match" ? "" : g === "extra" ? "amber" : "blue")); m.classList.add("wide"); add(head, m); }
+  add(card, head);
+  if (isOpen) {
+    var body = el("div", undefined, "rec-body");
+    if (p) add(body, el("p", itemSub(p), "muted"));
+    add(body, el("p", t.id, "code"));
+    t.boxes.forEach(function (n) { add(body, button("Open " + n, "plain", function () { goToBox(findBoxObj(n), t.blank); })); });
+    if (!t.boxes.length) add(body, el("p", "Not in any box yet.", "muted"));
+    add(card, body);
+  }
+  return card;
+}
+
+/* ---------- Finish tab ---------- */
+function countFiles() {
+  var pre = practice ? "practice-" : "";
+  return [[fileName(pre + "totals"), totalsCsv()], [fileName(pre + "boxes"), boxesCsv()]];
+}
+function canSend() {
+  try { return Boolean(navigator.canShare && navigator.canShare({ files: [new File(["a"], "a.csv", { type: "text/csv" })] })); }
+  catch (e) { return false; }
+}
+var CAN_SEND = canSend();
+function drawFinish() {
+  var blanks = 0, n = Object.keys(products).length;
+  boxes.forEach(function (b) { blanks += boxProblems(b).blanks; });
+  $("finTitle").textContent = !boxes.length ? "Nothing to send yet" : blanks ? "Almost done" : "Ready to send";
+  $("finText").textContent = !boxes.length ? "Count a box first." : plural(boxes.length, "box").replace("boxs", "boxes") + " counted" + (blanks ? ", " + plural(blanks, "number") + " missing." : ", every number filled in.");
+  $("finFix").hidden = !blanks;
+  $("finFix").onclick = function () { goToBox(boxes.filter(function (b) { return boxProblems(b).blanks; })[0], true); };
+  $("share").hidden = !CAN_SEND || !boxes.length;
+  $("share").className = blanks ? "" : "main big";
+  $("saveTotals").hidden = $("saveBoxes").hidden = $("clear").hidden = !boxes.length;
+  $("saveTotals").className = CAN_SEND || blanks ? "" : "main big";
+  $("saveTotals").parentNode.querySelector(".hint").hidden = !boxes.length;
+  if (!boxes.length) $("fileView").hidden = true;
+
+  $("listTitle").textContent = n ? "Product list: " + n + " items" : "No product list yet";
+  $("listText").textContent = !n ? "Choose a CSV or Excel file with your products and expected numbers."
+    : listSource === "site" ? "From the website. It updates by itself." : listSource === "file" ? "From a file you chose." : "Saved on this phone earlier.";
+  $("chooseFile").textContent = n ? "Change product list" : "Choose product list";
+  $("useSite").hidden = !siteList || listSource === "site";
+  $("browseWrap").hidden = !n;
+}
+function drawBrowse() {
+  var area = $("browse"), found = findProducts($("browseSearch").value, 60);
+  area.textContent = "";
+  found.forEach(function (p) { add(area, add(el("div"), itemName(p.id), el("p", "Expected: " + (p.master || "not given") + " " + p.unit, "hint num"))); });
+  if (!found.length) add(area, el("p", "Nothing matches.", "hint"));
+  if (found.length === 60) add(area, el("p", "Showing the first 60. Type more to narrow it down.", "hint"));
+}
+$("browseSearch").oninput = drawBrowse;
+$("browseWrap").ontoggle = function () { if ($("browseWrap").open) drawBrowse(); };
+
+function saveFile(which) {
+  var f = countFiles()[which];
+  $("fileName").textContent = f[0];
+  $("fileText").value = f[1];
+  $("fileView").hidden = false;
+  deliver(f[0], "\uFEFF" + f[1]);
+}
+function deliver(name, text) {
+  var url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" })), a = el("a");
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  say("good", "File saved", name);
+}
+$("saveTotals").onclick = function () { saveFile(0); };
+$("saveBoxes").onclick = function () { saveFile(1); };
+$("copyFile").onclick = function () {
+  var fail = function () { $("fileText").focus(); $("fileText").select(); say("info", "Select and copy the text", "This browser didn’t allow the Copy button."); };
+  if (!navigator.clipboard) return fail();
+  navigator.clipboard.writeText($("fileText").value).then(function () { say("good", "Copied"); }, fail);
+};
+/* Opens the phone's share menu with both CSV files attached */
+$("share").onclick = function () {
+  var files = countFiles().map(function (f) { return new File(["\uFEFF" + f[1]], f[0], { type: "text/csv" }); });
+  navigator.share({ files: files, title: "Box count" })
+    .then(function () { say("good", "Count sent"); })
+    .catch(function (error) { if (error.name !== "AbortError") say("bad", "Couldn’t send it", "Use the Save buttons instead."); });
+};
+$("clear").onclick = function () {
+  $("clearText").textContent = "This removes " + plural(boxes.length, "box").replace("boxs", "boxes") + " from this " + (practice ? "practice count" : "phone") + ". Stickers don’t change.";
+  openDialog("clearDialog");
+};
+$("clearSave").onclick = function () { $("clearDialog").close(); saveFile(1); };
+$("clearYes").onclick = function () {
+  var old = boxes;
+  $("clearDialog").close();
+  boxes = []; openBox = addingTo = moreFor = null;
+  save(); draw(); showTab("Count");
+  say("info", "New count started", "", { label: "Undo", run: function () { boxes = boxes.concat(old.filter(function (b) { return !findBox(b.name); })); save(); draw(); } });
+};
+
+/* ---------- Product list ---------- */
+function storeSource() { store(SOURCE_KEY, { from: listSource, size: JSON.stringify(products).length }); }
+function setProducts(list, source) {
+  products = list;
+  listSource = source;
+  store(PRODUCT_KEY, products);
+  storeSource();
+  draw();
+  if ($("browseWrap").open) drawBrowse();
+}
+$("chooseFile").onclick = function () { $("file").click(); };
+$("useSite").onclick = function () { setProducts(siteList, "site"); say("good", "Product list updated", Object.keys(products).length + " items from the website."); };
+$("file").onchange = function () { loadFile($("file").files[0]); };
+
+function loadFile(file) {
+  if (!file) return;
+  file.arrayBuffer().then(function (buf) {
+    var bytes = new Uint8Array(buf);
+    if (!isExcelFile(file, bytes)) return readProducts(new TextDecoder("utf-8").decode(bytes));
+    if (typeof XLSX === "undefined") throw new Error("Excel files need an internet connection. Try again online, or use a CSV file.");
+    return readProductsFromWorkbook(XLSX.read(bytes, { type: "array" }));
+  }).then(function (list) {
+    if (!list || !Object.keys(list).length) throw new Error("It needs the columns Unique ID, Unit and Master Qty. Your old list is still in place.");
+    setProducts(list, "file");
+    say("good", "Product list ready", Object.keys(list).length + " items.");
+  }).catch(function (e) {
+    say("bad", "Couldn’t use that file", e.message);
+  }).then(function () { $("file").value = ""; });
+}
+var dropZone = $("dropZone");
+dropZone.ondragover = function (e) { e.preventDefault(); dropZone.classList.add("drag"); };
+dropZone.ondragleave = function () { dropZone.classList.remove("drag"); };
+dropZone.ondrop = function (e) { e.preventDefault(); dropZone.classList.remove("drag"); loadFile(e.dataTransfer.files[0]); };
+
+/* ---------- QR codes ---------- */
+var qrStream = null, qrTimer = null, qrDetector = null, qrLight = false, qrRun = 0;
+function qrSay(text, kind) { $("qrStatus").textContent = text; $("qrStatus").className = "result " + (kind || ""); }
+
+function stopCamera() {
+  qrRun++;
+  clearTimeout(qrTimer);
+  if (qrStream) qrStream.getTracks().forEach(function (t) { t.stop(); });
+  qrStream = null;
+  qrLight = false;
+  $("qrVideo").srcObject = null;
+  $("qrTorch").hidden = true;
+  $("qrTorch").textContent = "Turn on light";
+}
+$("qrDialog").addEventListener("close", stopCamera);
+
+function startCamera() {
+  stopCamera();
+  var run = qrRun;
+  $("qrTitle").textContent = "Scan a box QR code";
+  $("qrScan").hidden = false;
+  $("qrFound").hidden = $("qrRetry").hidden = true;
+  var canRead = "BarcodeDetector" in window, canSee = canRead && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+  $("qrPhoto").hidden = !canRead;
+  $("qrView").hidden = !canSee;
+  if (!canSee) { qrSay("This browser can’t scan QR codes. Type the box name below, or use Chrome on an Android phone."); return; }
+  qrSay("Starting the camera…");
+  navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false }).then(function (stream) {
+    if (run !== qrRun || !$("qrDialog").open) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+    qrStream = stream;
+    $("qrVideo").srcObject = stream;
+    var track = stream.getVideoTracks()[0], caps = track && track.getCapabilities ? track.getCapabilities() : null;
+    $("qrTorch").hidden = !(caps && caps.torch);
+    qrDetector = qrDetector || new BarcodeDetector({ formats: ["qr_code"] });
+    qrSay("Point the camera at the code on the box.");
+    watchQr(run);
+  }).catch(function () {
+    if (run !== qrRun) return;
+    $("qrView").hidden = true;
+    $("qrRetry").hidden = false;
+    qrSay("The camera isn’t available. Allow it and try again, or type the box name below.", "warn");
+  });
+}
+function watchQr(run) {
+  qrTimer = setTimeout(function () {
+    var video = $("qrVideo");
+    if (run !== qrRun) return;
+    if (video.readyState < 2) return watchQr(run);
+    qrDetector.detect(video).then(function (codes) {
+      if (run !== qrRun) return;
+      if (codes.length && codes[0].rawValue) qrResult(codes[0].rawValue);
+      else watchQr(run);
+    }).catch(function () { if (run === qrRun) watchQr(run); });
+  }, 180);
+}
+
+/* Nothing joins the count until the person says so. */
+function qrResult(raw) {
+  var found = parseQrPayload(raw);
+  if (!found) { qrSay("Type a box name first.", "bad"); return; }
+  ensureAudio();
+  stopCamera();
+  var box = findBoxObj(found.name), text = $("qrFoundText"), main = $("qrMain"), place = describeBoxLocation(found.name);
+  $("qrScan").hidden = true;
+  $("qrFound").hidden = false;
+  if (box) {
+    var p = boxProblems(box);
+    $("qrTitle").textContent = box.name;
+    text.textContent = "In your count: " + boxSummary(box) + ".";
+    text.className = "result good";
+    main.className = "main";
+    $("qrAgain").className = "";
+    main.textContent = box.items.length ? "Open box" : "Add items";
+    main.onclick = function () { if (!box.items.length) addingTo = box; goToBox(box, true); };
+    $("qrSticker").hidden = !(HAS_NFC || practice) || !box.items.length || p.blanks > 0 || p.big;
+    $("qrSticker").onclick = function () { goToBox(box); writeSticker(box); };
+  } else {
+    var likely = Boolean(place) || /BOX/i.test(raw) || Boolean(found.items) || /^\s*[{]/.test(raw);
+    $("qrTitle").textContent = "New box: " + found.name;
+    text.textContent = likely ? (place ? place + ". " : "") + "It’s not in your count yet." : "This doesn’t look like a box code. Add it anyway?";
+    text.className = "result " + (likely ? "" : "warn");
+    main.textContent = "Add this box";
+    main.className = likely ? "main" : "";
+    $("qrAgain").className = likely ? "" : "main";
+    main.onclick = function () { $("qrDialog").close(); addNewBox(found.name, found.items || []); };
+    $("qrSticker").hidden = true;
+  }
+  beep(box ? "good" : "warn");
+  $("qrFound").querySelector(".main").focus();
+}
+function openQr() { $("qrInput").value = ""; openDialog("qrDialog"); startCamera(); }
+$("qrBtn").onclick = openQr;
+$("qrAgain").onclick = startCamera;
+$("qrRetry").onclick = startCamera;
+$("qrType").onsubmit = function (e) { e.preventDefault(); qrResult($("qrInput").value); };
+$("qrPhoto").onclick = function () { $("qrFile").click(); };
+$("qrFile").onchange = function () {
+  var file = $("qrFile").files[0];
+  $("qrFile").value = "";
+  if (!file) return;
+  createImageBitmap(file).then(function (bmp) {
+    return new BarcodeDetector({ formats: ["qr_code"] }).detect(bmp);
+  }).then(function (codes) {
+    if (codes.length && codes[0].rawValue) qrResult(codes[0].rawValue);
+    else qrSay("No QR code found in that photo. Try a closer, sharper one.", "warn");
+  }).catch(function () { qrSay("Couldn’t open that photo. Try another one.", "bad"); });
+};
+$("qrTorch").onclick = function () {
+  var track = qrStream && qrStream.getVideoTracks()[0];
+  if (!track) return;
+  track.applyConstraints({ advanced: [{ torch: !qrLight }] }).then(function () {
+    qrLight = !qrLight;
+    $("qrTorch").textContent = qrLight ? "Turn off light" : "Turn on light";
+  }).catch(function () { $("qrTorch").hidden = true; });
+};
+
+/* ---------- Start ---------- */
+showTab("Count");
+draw();
+if (location.protocol !== "file:") {
+  fetch("./products.csv", { cache: "no-cache" }).then(function (r) { return r.ok ? r.text() : null; }).then(function (text) {
+    var list = text && readProducts(text);
+    if (!list || !Object.keys(list).length) return;
+    siteList = list;
+    /* Keep the website's list current. Never replace a list someone chose themselves. */
+    var real = practice || { products: products, source: listSource };
+    if (Object.keys(real.products).length && real.source !== "site") {
+      drawFinish();
+      /* Lists saved by older versions don't say where they came from, so ask once. */
+      if (!practice && !listSource && JSON.stringify(list) !== JSON.stringify(products)) {
+        listSource = "file";
+        storeSource();
+        say("warn", "The website has a different product list", "This phone is using one saved earlier.", { label: "Use the website’s list", run: $("useSite").onclick });
+      }
+      return;
+    }
+    if (practice) { practice.products = list; practice.source = "site"; }   /* stored on the next visit */
+    else setProducts(list, "site");
+  }).catch(function () {});
+}
+</script>
+</body>
+</html>
